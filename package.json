@@ -1,0 +1,9 @@
+{
+  "name": "last-fan-standing",
+  "version": "0.1.0",
+  "description": "A survival quiz game master that lives on a Fly.io Sprite. 500 players, one wrong answer and you are out.",
+  "main": "server.js",
+  "scripts": { "start": "node server.js", "shots": "node scripts/shots.js" },
+  "engines": { "node": ">=20" },
+  "license": "MIT"
+}

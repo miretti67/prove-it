@@ -1,0 +1,2293 @@
+{
+  "titles": [
+    {
+      "id": "naruto",
+      "name": "Naruto",
+      "category": "anime",
+      "questions": [
+        {
+          "tier": "casual",
+          "type": "mc",
+          "q": "Which village is Naruto from?",
+          "choices": [
+            "Hidden Leaf",
+            "Hidden Sand",
+            "Hidden Mist",
+            "Hidden Cloud"
+          ],
+          "answer": "Hidden Leaf",
+          "topic": "places",
+          "seconds": 6
+        },
+        {
+          "tier": "casual",
+          "type": "mc",
+          "q": "What is the name of the Nine-Tailed Fox sealed inside Naruto?",
+          "choices": [
+            "Kurama",
+            "Shukaku",
+            "Gyuki",
+            "Matatabi"
+          ],
+          "answer": "Kurama",
+          "topic": "characters",
+          "seconds": 6
+        },
+        {
+          "tier": "casual",
+          "type": "tf",
+          "q": "Naruto's favorite food is ramen.",
+          "answer": true,
+          "topic": "characters",
+          "seconds": 4
+        },
+        {
+          "tier": "casual",
+          "type": "tf",
+          "q": "Sasuke Uchiha is a member of Team 7.",
+          "answer": true,
+          "topic": "characters",
+          "seconds": 4
+        },
+        {
+          "tier": "casual",
+          "type": "exact",
+          "q": "What is Naruto's family name?",
+          "answer": "Uzumaki",
+          "accept": [
+            "Uzumaki"
+          ],
+          "topic": "characters",
+          "seconds": 8
+        },
+        {
+          "tier": "fan",
+          "type": "mc",
+          "q": "Who leads Team 7?",
+          "choices": [
+            "Kakashi Hatake",
+            "Might Guy",
+            "Asuma Sarutobi",
+            "Kurenai Yuhi"
+          ],
+          "answer": "Kakashi Hatake",
+          "topic": "characters",
+          "seconds": 8
+        },
+        {
+          "tier": "fan",
+          "type": "mc",
+          "q": "Which spinning chakra-sphere technique does Jiraiya teach Naruto?",
+          "choices": [
+            "Rasengan",
+            "Chidori",
+            "Amaterasu",
+            "Kamui"
+          ],
+          "answer": "Rasengan",
+          "topic": "powers",
+          "seconds": 8
+        },
+        {
+          "tier": "fan",
+          "type": "tf",
+          "q": "Gaara is the jinchuriki of the One-Tailed Beast, Shukaku.",
+          "answer": true,
+          "topic": "powers",
+          "seconds": 6
+        },
+        {
+          "tier": "fan",
+          "type": "tf",
+          "q": "The final round of the first Chunin Exams is held in the Hidden Sand Village.",
+          "answer": false,
+          "topic": "plot",
+          "seconds": 6
+        },
+        {
+          "tier": "fan",
+          "type": "exact",
+          "q": "What is the name of Naruto's favorite ramen shop?",
+          "answer": "Ichiraku",
+          "accept": [
+            "Ichiraku",
+            "Ichiraku Ramen"
+          ],
+          "topic": "places",
+          "seconds": 10
+        },
+        {
+          "tier": "real_one",
+          "type": "mc",
+          "q": "Which Mangekyo Sharingan illusion traps a victim for 72 hours in an instant?",
+          "choices": [
+            "Tsukuyomi",
+            "Amaterasu",
+            "Susanoo",
+            "Izanagi"
+          ],
+          "answer": "Tsukuyomi",
+          "topic": "powers",
+          "seconds": 9
+        },
+        {
+          "tier": "real_one",
+          "type": "mc",
+          "q": "Which Hokage sealed the Nine-Tails inside Naruto?",
+          "choices": [
+            "Fourth Hokage",
+            "Third Hokage",
+            "Second Hokage",
+            "First Hokage"
+          ],
+          "answer": "Fourth Hokage",
+          "topic": "plot",
+          "seconds": 9
+        },
+        {
+          "tier": "real_one",
+          "type": "tf",
+          "q": "Rock Lee cannot use ninjutsu or genjutsu.",
+          "answer": true,
+          "topic": "powers",
+          "seconds": 7
+        },
+        {
+          "tier": "real_one",
+          "type": "tf",
+          "q": "Kakashi's Sharingan eye was given to him by Itachi Uchiha.",
+          "answer": false,
+          "topic": "characters",
+          "seconds": 7
+        },
+        {
+          "tier": "real_one",
+          "type": "exact",
+          "q": "What is the name of the criminal organization Itachi belongs to?",
+          "answer": "Akatsuki",
+          "accept": [
+            "Akatsuki",
+            "The Akatsuki"
+          ],
+          "topic": "characters",
+          "seconds": 12
+        }
+      ]
+    },
+    {
+      "id": "one_piece",
+      "name": "One Piece",
+      "category": "anime",
+      "questions": [
+        {
+          "tier": "casual",
+          "type": "mc",
+          "q": "What does Luffy want to become?",
+          "choices": [
+            "King of the Pirates",
+            "Marine Admiral",
+            "World's Greatest Swordsman",
+            "Pirate Hunter"
+          ],
+          "answer": "King of the Pirates",
+          "topic": "characters",
+          "seconds": 6
+        },
+        {
+          "tier": "casual",
+          "type": "mc",
+          "q": "Which Devil Fruit did Luffy eat, as it is first known in the story?",
+          "choices": [
+            "Gum-Gum Fruit",
+            "Flame-Flame Fruit",
+            "Chop-Chop Fruit",
+            "Smoke-Smoke Fruit"
+          ],
+          "answer": "Gum-Gum Fruit",
+          "topic": "powers",
+          "seconds": 6
+        },
+        {
+          "tier": "casual",
+          "type": "tf",
+          "q": "Zoro fights using three swords.",
+          "answer": true,
+          "topic": "powers",
+          "seconds": 4
+        },
+        {
+          "tier": "casual",
+          "type": "tf",
+          "q": "Sanji is the Straw Hats' navigator.",
+          "answer": false,
+          "topic": "characters",
+          "seconds": 4
+        },
+        {
+          "tier": "casual",
+          "type": "exact",
+          "q": "What does Luffy famously wear on his head?",
+          "answer": "straw hat",
+          "accept": [
+            "straw hat",
+            "a straw hat",
+            "his straw hat"
+          ],
+          "topic": "characters",
+          "seconds": 8
+        },
+        {
+          "tier": "fan",
+          "type": "mc",
+          "q": "Who gave Luffy his straw hat?",
+          "choices": [
+            "Shanks",
+            "Garp",
+            "Ace",
+            "Whitebeard"
+          ],
+          "answer": "Shanks",
+          "topic": "characters",
+          "seconds": 8
+        },
+        {
+          "tier": "fan",
+          "type": "mc",
+          "q": "Which Straw Hat is the crew's doctor?",
+          "choices": [
+            "Tony Tony Chopper",
+            "Usopp",
+            "Franky",
+            "Brook"
+          ],
+          "answer": "Tony Tony Chopper",
+          "topic": "characters",
+          "seconds": 8
+        },
+        {
+          "tier": "fan",
+          "type": "tf",
+          "q": "Nami grew up in Cocoyasi Village.",
+          "answer": true,
+          "topic": "places",
+          "seconds": 6
+        },
+        {
+          "tier": "fan",
+          "type": "tf",
+          "q": "Smoker ate the Flame-Flame Fruit.",
+          "answer": false,
+          "topic": "powers",
+          "seconds": 6
+        },
+        {
+          "tier": "fan",
+          "type": "exact",
+          "q": "What is the name of the Straw Hats' second ship, built by Franky?",
+          "answer": "Thousand Sunny",
+          "accept": [
+            "Thousand Sunny",
+            "The Thousand Sunny",
+            "Sunny"
+          ],
+          "topic": "places",
+          "seconds": 10
+        },
+        {
+          "tier": "real_one",
+          "type": "mc",
+          "q": "What was the Straw Hats' first ship called?",
+          "choices": [
+            "Going Merry",
+            "Thousand Sunny",
+            "Oro Jackson",
+            "Red Force"
+          ],
+          "answer": "Going Merry",
+          "topic": "places",
+          "seconds": 9
+        },
+        {
+          "tier": "real_one",
+          "type": "mc",
+          "q": "Which island is Nico Robin from?",
+          "choices": [
+            "Ohara",
+            "Water 7",
+            "Skypiea",
+            "Alabasta"
+          ],
+          "answer": "Ohara",
+          "topic": "places",
+          "seconds": 9
+        },
+        {
+          "tier": "real_one",
+          "type": "tf",
+          "q": "Usopp's father, Yasopp, sails with Shanks' crew.",
+          "answer": true,
+          "topic": "characters",
+          "seconds": 7
+        },
+        {
+          "tier": "real_one",
+          "type": "tf",
+          "q": "Crocodile ate the Sand-Sand Fruit.",
+          "answer": true,
+          "topic": "powers",
+          "seconds": 7
+        },
+        {
+          "tier": "real_one",
+          "type": "exact",
+          "q": "What is the name of Gol D. Roger's legendary treasure?",
+          "answer": "One Piece",
+          "accept": [
+            "One Piece",
+            "The One Piece"
+          ],
+          "topic": "plot",
+          "seconds": 12
+        }
+      ]
+    },
+    {
+      "id": "dragon_ball",
+      "name": "Dragon Ball",
+      "category": "anime",
+      "questions": [
+        {
+          "tier": "casual",
+          "type": "mc",
+          "q": "What race is Goku?",
+          "choices": [
+            "Saiyan",
+            "Namekian",
+            "Human",
+            "Android"
+          ],
+          "answer": "Saiyan",
+          "topic": "characters",
+          "seconds": 6
+        },
+        {
+          "tier": "casual",
+          "type": "mc",
+          "q": "How many Dragon Balls are needed to summon Shenron?",
+          "choices": [
+            "7",
+            "5",
+            "9",
+            "12"
+          ],
+          "answer": "7",
+          "topic": "powers",
+          "seconds": 6
+        },
+        {
+          "tier": "casual",
+          "type": "tf",
+          "q": "Piccolo is a Namekian.",
+          "answer": true,
+          "topic": "characters",
+          "seconds": 4
+        },
+        {
+          "tier": "casual",
+          "type": "tf",
+          "q": "Vegeta is Goku's brother.",
+          "answer": false,
+          "topic": "characters",
+          "seconds": 4
+        },
+        {
+          "tier": "casual",
+          "type": "exact",
+          "q": "What is Goku's Saiyan birth name?",
+          "answer": "Kakarot",
+          "accept": [
+            "Kakarot",
+            "Kakarotto"
+          ],
+          "topic": "characters",
+          "seconds": 8
+        },
+        {
+          "tier": "fan",
+          "type": "mc",
+          "q": "Whose killing of Krillin triggers Goku's first Super Saiyan transformation?",
+          "choices": [
+            "Frieza",
+            "Cell",
+            "Vegeta",
+            "Majin Buu"
+          ],
+          "answer": "Frieza",
+          "topic": "plot",
+          "seconds": 8
+        },
+        {
+          "tier": "fan",
+          "type": "mc",
+          "q": "What is Piccolo's signature attack?",
+          "choices": [
+            "Special Beam Cannon",
+            "Kamehameha",
+            "Destructo Disc",
+            "Final Flash"
+          ],
+          "answer": "Special Beam Cannon",
+          "topic": "powers",
+          "seconds": 8
+        },
+        {
+          "tier": "fan",
+          "type": "tf",
+          "q": "Gohan is Goku's eldest son.",
+          "answer": true,
+          "topic": "characters",
+          "seconds": 6
+        },
+        {
+          "tier": "fan",
+          "type": "tf",
+          "q": "Android 18 marries Yamcha.",
+          "answer": false,
+          "topic": "characters",
+          "seconds": 6
+        },
+        {
+          "tier": "fan",
+          "type": "exact",
+          "q": "What is the room where one day outside equals a year of training inside?",
+          "answer": "Hyperbolic Time Chamber",
+          "accept": [
+            "Hyperbolic Time Chamber",
+            "Room of Spirit and Time",
+            "Time Chamber"
+          ],
+          "topic": "places",
+          "seconds": 10
+        },
+        {
+          "tier": "real_one",
+          "type": "mc",
+          "q": "Who defeats Perfect Cell?",
+          "choices": [
+            "Gohan",
+            "Goku",
+            "Vegeta",
+            "Trunks"
+          ],
+          "answer": "Gohan",
+          "topic": "plot",
+          "seconds": 9
+        },
+        {
+          "tier": "real_one",
+          "type": "mc",
+          "q": "On which planet do Goku and Frieza have their big battle?",
+          "choices": [
+            "Namek",
+            "Planet Vegeta",
+            "Earth",
+            "Yardrat"
+          ],
+          "answer": "Namek",
+          "topic": "places",
+          "seconds": 9
+        },
+        {
+          "tier": "real_one",
+          "type": "tf",
+          "q": "Goku learned Instant Transmission on planet Yardrat.",
+          "answer": true,
+          "topic": "powers",
+          "seconds": 7
+        },
+        {
+          "tier": "real_one",
+          "type": "tf",
+          "q": "Goku and Vegeta's Fusion Dance fusion is called Vegito.",
+          "answer": false,
+          "topic": "powers",
+          "seconds": 7
+        },
+        {
+          "tier": "real_one",
+          "type": "exact",
+          "q": "What is the name of the wizard who created Majin Buu?",
+          "answer": "Bibidi",
+          "accept": [
+            "Bibidi"
+          ],
+          "topic": "characters",
+          "seconds": 12
+        }
+      ]
+    },
+    {
+      "id": "attack_on_titan",
+      "name": "Attack on Titan",
+      "category": "anime",
+      "questions": [
+        {
+          "tier": "casual",
+          "type": "mc",
+          "q": "What do humans live behind to stay safe from the Titans?",
+          "choices": [
+            "Giant walls",
+            "Deep moats",
+            "Mountain ranges",
+            "Glass domes"
+          ],
+          "answer": "Giant walls",
+          "topic": "places",
+          "seconds": 6
+        },
+        {
+          "tier": "casual",
+          "type": "mc",
+          "q": "Who is the main protagonist?",
+          "choices": [
+            "Eren Yeager",
+            "Levi Ackerman",
+            "Armin Arlert",
+            "Erwin Smith"
+          ],
+          "answer": "Eren Yeager",
+          "topic": "characters",
+          "seconds": 6
+        },
+        {
+          "tier": "casual",
+          "type": "tf",
+          "q": "Mikasa Ackerman was raised alongside Eren by his family.",
+          "answer": true,
+          "topic": "characters",
+          "seconds": 4
+        },
+        {
+          "tier": "casual",
+          "type": "tf",
+          "q": "A Titan can be killed by cutting the nape of its neck.",
+          "answer": true,
+          "topic": "powers",
+          "seconds": 4
+        },
+        {
+          "tier": "casual",
+          "type": "exact",
+          "q": "Which captain is known as humanity's strongest soldier?",
+          "answer": "Levi",
+          "accept": [
+            "Levi",
+            "Levi Ackerman",
+            "Captain Levi"
+          ],
+          "topic": "characters",
+          "seconds": 8
+        },
+        {
+          "tier": "fan",
+          "type": "mc",
+          "q": "What is the outermost of the three walls called?",
+          "choices": [
+            "Wall Maria",
+            "Wall Rose",
+            "Wall Sina",
+            "Wall Shiganshina"
+          ],
+          "answer": "Wall Maria",
+          "topic": "places",
+          "seconds": 8
+        },
+        {
+          "tier": "fan",
+          "type": "mc",
+          "q": "What equipment do soldiers use to swing around and fight Titans?",
+          "choices": [
+            "ODM gear",
+            "Jetpacks",
+            "Grappling bows",
+            "Titan cannons"
+          ],
+          "answer": "ODM gear",
+          "topic": "powers",
+          "seconds": 8
+        },
+        {
+          "tier": "fan",
+          "type": "tf",
+          "q": "Eren grew up in the Shiganshina District.",
+          "answer": true,
+          "topic": "places",
+          "seconds": 6
+        },
+        {
+          "tier": "fan",
+          "type": "tf",
+          "q": "The Military Police is the branch that ventures outside the walls.",
+          "answer": false,
+          "topic": "places",
+          "seconds": 6
+        },
+        {
+          "tier": "fan",
+          "type": "exact",
+          "q": "Which military branch wears the Wings of Freedom emblem?",
+          "answer": "Survey Corps",
+          "accept": [
+            "Survey Corps",
+            "Scout Regiment",
+            "Scouts",
+            "Survey Legion"
+          ],
+          "topic": "places",
+          "seconds": 10
+        },
+        {
+          "tier": "real_one",
+          "type": "mc",
+          "q": "Who is commander of the Survey Corps for most of the early story?",
+          "choices": [
+            "Erwin Smith",
+            "Hange Zoe",
+            "Dot Pixis",
+            "Keith Shadis"
+          ],
+          "answer": "Erwin Smith",
+          "topic": "characters",
+          "seconds": 9
+        },
+        {
+          "tier": "real_one",
+          "type": "mc",
+          "q": "Which Titan kicks a hole in Shiganshina's outer gate in the opening episode?",
+          "choices": [
+            "Colossal Titan",
+            "Armored Titan",
+            "Female Titan",
+            "Beast Titan"
+          ],
+          "answer": "Colossal Titan",
+          "topic": "plot",
+          "seconds": 9
+        },
+        {
+          "tier": "real_one",
+          "type": "tf",
+          "q": "Armin dreams of seeing the ocean.",
+          "answer": true,
+          "topic": "characters",
+          "seconds": 7
+        },
+        {
+          "tier": "real_one",
+          "type": "tf",
+          "q": "Jean Kirstein originally wanted to join the Survey Corps.",
+          "answer": false,
+          "topic": "characters",
+          "seconds": 7
+        },
+        {
+          "tier": "real_one",
+          "type": "exact",
+          "q": "What is the first name of Eren's father?",
+          "answer": "Grisha",
+          "accept": [
+            "Grisha",
+            "Grisha Yeager"
+          ],
+          "topic": "characters",
+          "seconds": 12
+        }
+      ]
+    },
+    {
+      "id": "demon_slayer",
+      "name": "Demon Slayer",
+      "category": "anime",
+      "questions": [
+        {
+          "tier": "casual",
+          "type": "mc",
+          "q": "What is the name of Tanjiro's sister who is turned into a demon?",
+          "choices": [
+            "Nezuko",
+            "Kanao",
+            "Shinobu",
+            "Mitsuri"
+          ],
+          "answer": "Nezuko",
+          "topic": "characters",
+          "seconds": 6
+        },
+        {
+          "tier": "casual",
+          "type": "mc",
+          "q": "What does Nezuko wear over her mouth?",
+          "choices": [
+            "A bamboo muzzle",
+            "A cloth mask",
+            "A flower",
+            "A metal guard"
+          ],
+          "answer": "A bamboo muzzle",
+          "topic": "characters",
+          "seconds": 6
+        },
+        {
+          "tier": "casual",
+          "type": "tf",
+          "q": "Tanjiro carries Nezuko in a wooden box on his back.",
+          "answer": true,
+          "topic": "plot",
+          "seconds": 4
+        },
+        {
+          "tier": "casual",
+          "type": "tf",
+          "q": "Zenitsu wears a boar's head mask.",
+          "answer": false,
+          "topic": "characters",
+          "seconds": 4
+        },
+        {
+          "tier": "casual",
+          "type": "exact",
+          "q": "What is Tanjiro's family name?",
+          "answer": "Kamado",
+          "accept": [
+            "Kamado"
+          ],
+          "topic": "characters",
+          "seconds": 8
+        },
+        {
+          "tier": "fan",
+          "type": "mc",
+          "q": "Which breathing style does Tanjiro learn first?",
+          "choices": [
+            "Water Breathing",
+            "Flame Breathing",
+            "Thunder Breathing",
+            "Beast Breathing"
+          ],
+          "answer": "Water Breathing",
+          "topic": "powers",
+          "seconds": 8
+        },
+        {
+          "tier": "fan",
+          "type": "mc",
+          "q": "Who is the first demon, the one who created all the others?",
+          "choices": [
+            "Muzan Kibutsuji",
+            "Akaza",
+            "Rui",
+            "Kokushibo"
+          ],
+          "answer": "Muzan Kibutsuji",
+          "topic": "characters",
+          "seconds": 8
+        },
+        {
+          "tier": "fan",
+          "type": "tf",
+          "q": "Zenitsu fights at full strength when he is asleep or passed out.",
+          "answer": true,
+          "topic": "powers",
+          "seconds": 6
+        },
+        {
+          "tier": "fan",
+          "type": "tf",
+          "q": "Kyojuro Rengoku is the Water Hashira.",
+          "answer": false,
+          "topic": "characters",
+          "seconds": 6
+        },
+        {
+          "tier": "fan",
+          "type": "exact",
+          "q": "What is the name of the organization that hunts demons?",
+          "answer": "Demon Slayer Corps",
+          "accept": [
+            "Demon Slayer Corps",
+            "Kisatsutai",
+            "Demon Slayers"
+          ],
+          "topic": "places",
+          "seconds": 10
+        },
+        {
+          "tier": "real_one",
+          "type": "mc",
+          "q": "Who trains Tanjiro before Final Selection?",
+          "choices": [
+            "Sakonji Urokodaki",
+            "Giyu Tomioka",
+            "Jigoro Kuwajima",
+            "Shinjuro Rengoku"
+          ],
+          "answer": "Sakonji Urokodaki",
+          "topic": "characters",
+          "seconds": 9
+        },
+        {
+          "tier": "real_one",
+          "type": "mc",
+          "q": "Which Upper Moon fights Rengoku after the Mugen Train battle?",
+          "choices": [
+            "Akaza",
+            "Doma",
+            "Gyutaro",
+            "Kokushibo"
+          ],
+          "answer": "Akaza",
+          "topic": "plot",
+          "seconds": 9
+        },
+        {
+          "tier": "real_one",
+          "type": "tf",
+          "q": "Tanjiro's Nichirin blade turns black.",
+          "answer": true,
+          "topic": "powers",
+          "seconds": 7
+        },
+        {
+          "tier": "real_one",
+          "type": "tf",
+          "q": "Shinobu Kocho kills demons by cutting off their heads with brute strength.",
+          "answer": false,
+          "topic": "powers",
+          "seconds": 7
+        },
+        {
+          "tier": "real_one",
+          "type": "exact",
+          "q": "What is the name of the fire dance Tanjiro learned from his father?",
+          "answer": "Hinokami Kagura",
+          "accept": [
+            "Hinokami Kagura",
+            "Dance of the Fire God"
+          ],
+          "topic": "powers",
+          "seconds": 12
+        }
+      ]
+    },
+    {
+      "id": "jujutsu_kaisen",
+      "name": "Jujutsu Kaisen",
+      "category": "anime",
+      "questions": [
+        {
+          "tier": "casual",
+          "type": "mc",
+          "q": "Whose finger does Yuji swallow?",
+          "choices": [
+            "Ryomen Sukuna",
+            "Mahito",
+            "Jogo",
+            "Suguru Geto"
+          ],
+          "answer": "Ryomen Sukuna",
+          "topic": "plot",
+          "seconds": 6
+        },
+        {
+          "tier": "casual",
+          "type": "mc",
+          "q": "Which school do Yuji, Megumi and Nobara attend?",
+          "choices": [
+            "Tokyo Jujutsu High",
+            "Kyoto Jujutsu High",
+            "U.A. High",
+            "Shiketsu High"
+          ],
+          "answer": "Tokyo Jujutsu High",
+          "topic": "places",
+          "seconds": 6
+        },
+        {
+          "tier": "casual",
+          "type": "tf",
+          "q": "Satoru Gojo often wears a blindfold over his eyes.",
+          "answer": true,
+          "topic": "characters",
+          "seconds": 4
+        },
+        {
+          "tier": "casual",
+          "type": "tf",
+          "q": "Megumi Fushiguro fights with a hammer and nails.",
+          "answer": false,
+          "topic": "powers",
+          "seconds": 4
+        },
+        {
+          "tier": "casual",
+          "type": "exact",
+          "q": "What is Yuji's family name?",
+          "answer": "Itadori",
+          "accept": [
+            "Itadori"
+          ],
+          "topic": "characters",
+          "seconds": 8
+        },
+        {
+          "tier": "fan",
+          "type": "mc",
+          "q": "What is Gojo's Domain Expansion called?",
+          "choices": [
+            "Unlimited Void",
+            "Malevolent Shrine",
+            "Self-Embodiment of Perfection",
+            "Chimera Shadow Garden"
+          ],
+          "answer": "Unlimited Void",
+          "topic": "powers",
+          "seconds": 8
+        },
+        {
+          "tier": "fan",
+          "type": "mc",
+          "q": "What is Megumi's cursed technique?",
+          "choices": [
+            "Ten Shadows",
+            "Straw Doll",
+            "Cursed Speech",
+            "Idle Transfiguration"
+          ],
+          "answer": "Ten Shadows",
+          "topic": "powers",
+          "seconds": 8
+        },
+        {
+          "tier": "fan",
+          "type": "tf",
+          "q": "Nobara Kugisaki fights with a hammer and nails.",
+          "answer": true,
+          "topic": "powers",
+          "seconds": 6
+        },
+        {
+          "tier": "fan",
+          "type": "tf",
+          "q": "Maki Zenin can see curses without her glasses.",
+          "answer": false,
+          "topic": "powers",
+          "seconds": 6
+        },
+        {
+          "tier": "fan",
+          "type": "exact",
+          "q": "What is the name of Gojo's inherited cursed technique?",
+          "answer": "Limitless",
+          "accept": [
+            "Limitless",
+            "The Limitless"
+          ],
+          "topic": "powers",
+          "seconds": 10
+        },
+        {
+          "tier": "real_one",
+          "type": "mc",
+          "q": "What is Sukuna's Domain Expansion called?",
+          "choices": [
+            "Malevolent Shrine",
+            "Unlimited Void",
+            "Coffin of the Iron Mountain",
+            "Horizon of the Captivating Skandha"
+          ],
+          "answer": "Malevolent Shrine",
+          "topic": "powers",
+          "seconds": 9
+        },
+        {
+          "tier": "real_one",
+          "type": "mc",
+          "q": "Who was Gojo's best friend during their student days?",
+          "choices": [
+            "Suguru Geto",
+            "Yuta Okkotsu",
+            "Kento Nanami",
+            "Aoi Todo"
+          ],
+          "answer": "Suguru Geto",
+          "topic": "characters",
+          "seconds": 9
+        },
+        {
+          "tier": "real_one",
+          "type": "tf",
+          "q": "Kento Nanami worked as a salaryman before going back to jujutsu.",
+          "answer": true,
+          "topic": "characters",
+          "seconds": 7
+        },
+        {
+          "tier": "real_one",
+          "type": "tf",
+          "q": "Gojo was born into the Zenin clan.",
+          "answer": false,
+          "topic": "characters",
+          "seconds": 7
+        },
+        {
+          "tier": "real_one",
+          "type": "exact",
+          "q": "How many Sukuna fingers exist in total?",
+          "answer": "20",
+          "accept": [
+            "20",
+            "twenty"
+          ],
+          "topic": "plot",
+          "seconds": 12
+        }
+      ]
+    },
+    {
+      "id": "death_note",
+      "name": "Death Note",
+      "category": "anime",
+      "questions": [
+        {
+          "tier": "casual",
+          "type": "mc",
+          "q": "What is the name of the shinigami who drops the Death Note?",
+          "choices": [
+            "Ryuk",
+            "Rem",
+            "Sidoh",
+            "Gelus"
+          ],
+          "answer": "Ryuk",
+          "topic": "characters",
+          "seconds": 6
+        },
+        {
+          "tier": "casual",
+          "type": "mc",
+          "q": "What is Ryuk's favorite food?",
+          "choices": [
+            "Apples",
+            "Grapes",
+            "Potato chips",
+            "Cake"
+          ],
+          "answer": "Apples",
+          "topic": "characters",
+          "seconds": 6
+        },
+        {
+          "tier": "casual",
+          "type": "tf",
+          "q": "Writing a person's name in the Death Note kills them.",
+          "answer": true,
+          "topic": "powers",
+          "seconds": 4
+        },
+        {
+          "tier": "casual",
+          "type": "tf",
+          "q": "Light finds the Death Note while on a trip to America.",
+          "answer": false,
+          "topic": "plot",
+          "seconds": 4
+        },
+        {
+          "tier": "casual",
+          "type": "exact",
+          "q": "What name does the public give the mysterious killer?",
+          "answer": "Kira",
+          "accept": [
+            "Kira"
+          ],
+          "topic": "characters",
+          "seconds": 8
+        },
+        {
+          "tier": "fan",
+          "type": "mc",
+          "q": "If no cause of death is written, how does the victim die?",
+          "choices": [
+            "Heart attack",
+            "Stroke",
+            "Car accident",
+            "Drowning"
+          ],
+          "answer": "Heart attack",
+          "topic": "powers",
+          "seconds": 8
+        },
+        {
+          "tier": "fan",
+          "type": "mc",
+          "q": "By default, how long after the name is written does the victim die?",
+          "choices": [
+            "40 seconds",
+            "60 seconds",
+            "6 minutes",
+            "13 days"
+          ],
+          "answer": "40 seconds",
+          "topic": "powers",
+          "seconds": 8
+        },
+        {
+          "tier": "fan",
+          "type": "tf",
+          "q": "Misa Amane makes the eye deal to get Shinigami Eyes.",
+          "answer": true,
+          "topic": "powers",
+          "seconds": 6
+        },
+        {
+          "tier": "fan",
+          "type": "tf",
+          "q": "Anyone can see Ryuk, even people who never touched the Death Note.",
+          "answer": false,
+          "topic": "powers",
+          "seconds": 6
+        },
+        {
+          "tier": "fan",
+          "type": "exact",
+          "q": "What is Light's family name?",
+          "answer": "Yagami",
+          "accept": [
+            "Yagami"
+          ],
+          "topic": "characters",
+          "seconds": 10
+        },
+        {
+          "tier": "real_one",
+          "type": "mc",
+          "q": "What does a human give up for the Shinigami Eyes?",
+          "choices": [
+            "Half of their remaining lifespan",
+            "All their memories",
+            "Their voice",
+            "Their sense of touch"
+          ],
+          "answer": "Half of their remaining lifespan",
+          "topic": "powers",
+          "seconds": 9
+        },
+        {
+          "tier": "real_one",
+          "type": "mc",
+          "q": "Which shinigami attaches herself to Misa?",
+          "choices": [
+            "Rem",
+            "Ryuk",
+            "Sidoh",
+            "Armonia Justin Beyondormason"
+          ],
+          "answer": "Rem",
+          "topic": "characters",
+          "seconds": 9
+        },
+        {
+          "tier": "real_one",
+          "type": "tf",
+          "q": "L first baits Kira on live TV using a stand-in called Lind L. Tailor.",
+          "answer": true,
+          "topic": "plot",
+          "seconds": 7
+        },
+        {
+          "tier": "real_one",
+          "type": "tf",
+          "q": "L prefers spicy, savory food over sweets.",
+          "answer": false,
+          "topic": "characters",
+          "seconds": 7
+        },
+        {
+          "tier": "real_one",
+          "type": "exact",
+          "q": "What is the name of L's elderly assistant and handler?",
+          "answer": "Watari",
+          "accept": [
+            "Watari"
+          ],
+          "topic": "characters",
+          "seconds": 12
+        }
+      ]
+    },
+    {
+      "id": "solo_leveling",
+      "name": "Solo Leveling",
+      "category": "anime",
+      "questions": [
+        {
+          "tier": "casual",
+          "type": "mc",
+          "q": "What rank is Jinwoo when the story begins?",
+          "choices": [
+            "E-Rank",
+            "S-Rank",
+            "C-Rank",
+            "A-Rank"
+          ],
+          "answer": "E-Rank",
+          "topic": "characters",
+          "seconds": 6
+        },
+        {
+          "tier": "casual",
+          "type": "mc",
+          "q": "What gives Jinwoo quests and lets him level up?",
+          "choices": [
+            "The System",
+            "A dragon",
+            "A ghost",
+            "A talking sword"
+          ],
+          "answer": "The System",
+          "topic": "powers",
+          "seconds": 6
+        },
+        {
+          "tier": "casual",
+          "type": "tf",
+          "q": "Jinwoo is known as the world's weakest hunter at the start.",
+          "answer": true,
+          "topic": "characters",
+          "seconds": 4
+        },
+        {
+          "tier": "casual",
+          "type": "tf",
+          "q": "Jinwoo is an S-Rank hunter when the story begins.",
+          "answer": false,
+          "topic": "characters",
+          "seconds": 4
+        },
+        {
+          "tier": "casual",
+          "type": "exact",
+          "q": "What is the main character's full name?",
+          "answer": "Sung Jinwoo",
+          "accept": [
+            "Sung Jinwoo",
+            "Sung Jin-Woo",
+            "Sung Jin Woo",
+            "Jinwoo",
+            "Jin-Woo"
+          ],
+          "topic": "characters",
+          "seconds": 8
+        },
+        {
+          "tier": "fan",
+          "type": "mc",
+          "q": "In which hidden dungeon does Jinwoo nearly die?",
+          "choices": [
+            "The Double Dungeon",
+            "The Red Gate",
+            "Jeju Island",
+            "The Demon Castle"
+          ],
+          "answer": "The Double Dungeon",
+          "topic": "places",
+          "seconds": 8
+        },
+        {
+          "tier": "fan",
+          "type": "mc",
+          "q": "How many push-ups does the daily quest demand?",
+          "choices": [
+            "100",
+            "50",
+            "200",
+            "10"
+          ],
+          "answer": "100",
+          "topic": "powers",
+          "seconds": 8
+        },
+        {
+          "tier": "fan",
+          "type": "tf",
+          "q": "Failing the daily quest sends Jinwoo to a penalty zone.",
+          "answer": true,
+          "topic": "powers",
+          "seconds": 6
+        },
+        {
+          "tier": "fan",
+          "type": "tf",
+          "q": "Jinah is Jinwoo's older sister.",
+          "answer": false,
+          "topic": "characters",
+          "seconds": 6
+        },
+        {
+          "tier": "fan",
+          "type": "exact",
+          "q": "Which wealthy young hunter hires Jinwoo to help him clear dungeons?",
+          "answer": "Yoo Jinho",
+          "accept": [
+            "Yoo Jinho",
+            "Yoo Jin-Ho",
+            "Yoo Jin Ho",
+            "Jinho",
+            "Jin-Ho"
+          ],
+          "topic": "characters",
+          "seconds": 10
+        },
+        {
+          "tier": "real_one",
+          "type": "mc",
+          "q": "What illness keeps Jinwoo's mother in the hospital?",
+          "choices": [
+            "Eternal Sleep",
+            "Mana Poisoning",
+            "Gate Fever",
+            "Shadow Blight"
+          ],
+          "answer": "Eternal Sleep",
+          "topic": "characters",
+          "seconds": 9
+        },
+        {
+          "tier": "real_one",
+          "type": "mc",
+          "q": "Which job class does Jinwoo get from his job change quest?",
+          "choices": [
+            "Necromancer",
+            "Assassin",
+            "Mage",
+            "Healer"
+          ],
+          "answer": "Necromancer",
+          "topic": "powers",
+          "seconds": 9
+        },
+        {
+          "tier": "real_one",
+          "type": "tf",
+          "q": "In the Double Dungeon, the first commandment is to worship God.",
+          "answer": true,
+          "topic": "plot",
+          "seconds": 7
+        },
+        {
+          "tier": "real_one",
+          "type": "tf",
+          "q": "Jinwoo's sister Jinah is also a hunter.",
+          "answer": false,
+          "topic": "characters",
+          "seconds": 7
+        },
+        {
+          "tier": "real_one",
+          "type": "exact",
+          "q": "What word does Jinwoo say to raise the dead as shadow soldiers?",
+          "answer": "Arise",
+          "accept": [
+            "Arise"
+          ],
+          "topic": "powers",
+          "seconds": 12
+        }
+      ]
+    },
+    {
+      "id": "marvel",
+      "name": "Marvel / Avengers MCU",
+      "category": "movie",
+      "questions": [
+        {
+          "tier": "casual",
+          "type": "mc",
+          "q": "Who plays Iron Man?",
+          "choices": [
+            "Robert Downey Jr.",
+            "Chris Evans",
+            "Chris Hemsworth",
+            "Mark Ruffalo"
+          ],
+          "answer": "Robert Downey Jr.",
+          "topic": "characters",
+          "seconds": 6
+        },
+        {
+          "tier": "casual",
+          "type": "mc",
+          "q": "What is Thor's hammer called?",
+          "choices": [
+            "Mjolnir",
+            "Stormbreaker",
+            "Gungnir",
+            "Excalibur"
+          ],
+          "answer": "Mjolnir",
+          "topic": "powers",
+          "seconds": 6
+        },
+        {
+          "tier": "casual",
+          "type": "tf",
+          "q": "Captain America's shield is made of vibranium.",
+          "answer": true,
+          "topic": "powers",
+          "seconds": 4
+        },
+        {
+          "tier": "casual",
+          "type": "tf",
+          "q": "There are five Infinity Stones.",
+          "answer": false,
+          "topic": "powers",
+          "seconds": 4
+        },
+        {
+          "tier": "casual",
+          "type": "exact",
+          "q": "What is Iron Man's real name?",
+          "answer": "Tony Stark",
+          "accept": [
+            "Tony Stark",
+            "Anthony Stark",
+            "Stark"
+          ],
+          "topic": "characters",
+          "seconds": 8
+        },
+        {
+          "tier": "fan",
+          "type": "mc",
+          "q": "Which Infinity Stone is inside Loki's scepter?",
+          "choices": [
+            "Mind Stone",
+            "Space Stone",
+            "Time Stone",
+            "Soul Stone"
+          ],
+          "answer": "Mind Stone",
+          "topic": "powers",
+          "seconds": 8
+        },
+        {
+          "tier": "fan",
+          "type": "mc",
+          "q": "Which country is Black Panther the king of?",
+          "choices": [
+            "Wakanda",
+            "Sokovia",
+            "Latveria",
+            "Genosha"
+          ],
+          "answer": "Wakanda",
+          "topic": "places",
+          "seconds": 8
+        },
+        {
+          "tier": "fan",
+          "type": "tf",
+          "q": "Thanos snaps his fingers to wipe out half of all life.",
+          "answer": true,
+          "topic": "plot",
+          "seconds": 6
+        },
+        {
+          "tier": "fan",
+          "type": "tf",
+          "q": "Star-Lord's real name is Peter Parker.",
+          "answer": false,
+          "topic": "characters",
+          "seconds": 6
+        },
+        {
+          "tier": "fan",
+          "type": "exact",
+          "q": "Which S.H.I.E.L.D. director brings the Avengers together?",
+          "answer": "Nick Fury",
+          "accept": [
+            "Nick Fury",
+            "Fury",
+            "Nicholas Fury"
+          ],
+          "topic": "characters",
+          "seconds": 10
+        },
+        {
+          "tier": "real_one",
+          "type": "mc",
+          "q": "On which planet does Thanos get the Soul Stone?",
+          "choices": [
+            "Vormir",
+            "Titan",
+            "Xandar",
+            "Knowhere"
+          ],
+          "answer": "Vormir",
+          "topic": "places",
+          "seconds": 9
+        },
+        {
+          "tier": "real_one",
+          "type": "mc",
+          "q": "In what year did the first MCU film, Iron Man, come out?",
+          "choices": [
+            "2008",
+            "2005",
+            "2010",
+            "2012"
+          ],
+          "answer": "2008",
+          "topic": "plot",
+          "seconds": 9
+        },
+        {
+          "tier": "real_one",
+          "type": "tf",
+          "q": "The armor Tony builds in the cave is the Mark I.",
+          "answer": true,
+          "topic": "powers",
+          "seconds": 7
+        },
+        {
+          "tier": "real_one",
+          "type": "tf",
+          "q": "The Battle of New York happens in Avengers: Age of Ultron.",
+          "answer": false,
+          "topic": "plot",
+          "seconds": 7
+        },
+        {
+          "tier": "real_one",
+          "type": "exact",
+          "q": "What is the name of Tony Stark's original AI assistant?",
+          "answer": "JARVIS",
+          "accept": [
+            "JARVIS",
+            "J.A.R.V.I.S.",
+            "Jarvis"
+          ],
+          "topic": "characters",
+          "seconds": 12
+        }
+      ]
+    },
+    {
+      "id": "harry_potter",
+      "name": "Harry Potter",
+      "category": "movie",
+      "questions": [
+        {
+          "tier": "casual",
+          "type": "mc",
+          "q": "Which Hogwarts house is Harry sorted into?",
+          "choices": [
+            "Gryffindor",
+            "Slytherin",
+            "Ravenclaw",
+            "Hufflepuff"
+          ],
+          "answer": "Gryffindor",
+          "topic": "places",
+          "seconds": 6
+        },
+        {
+          "tier": "casual",
+          "type": "mc",
+          "q": "What is the name of Harry's owl?",
+          "choices": [
+            "Hedwig",
+            "Errol",
+            "Pigwidgeon",
+            "Fawkes"
+          ],
+          "answer": "Hedwig",
+          "topic": "characters",
+          "seconds": 6
+        },
+        {
+          "tier": "casual",
+          "type": "tf",
+          "q": "Emma Watson plays Hermione Granger.",
+          "answer": true,
+          "topic": "characters",
+          "seconds": 4
+        },
+        {
+          "tier": "casual",
+          "type": "tf",
+          "q": "Harry's scar is shaped like a star.",
+          "answer": false,
+          "topic": "characters",
+          "seconds": 4
+        },
+        {
+          "tier": "casual",
+          "type": "exact",
+          "q": "Who is the headmaster of Hogwarts in the first film?",
+          "answer": "Dumbledore",
+          "accept": [
+            "Dumbledore",
+            "Albus Dumbledore",
+            "Professor Dumbledore"
+          ],
+          "topic": "characters",
+          "seconds": 8
+        },
+        {
+          "tier": "fan",
+          "type": "mc",
+          "q": "Which platform does the Hogwarts Express leave from?",
+          "choices": [
+            "Platform 9¾",
+            "Platform 7½",
+            "Platform 10½",
+            "Platform 3¾"
+          ],
+          "answer": "Platform 9¾",
+          "topic": "places",
+          "seconds": 8
+        },
+        {
+          "tier": "fan",
+          "type": "mc",
+          "q": "Which Quidditch position does Harry play?",
+          "choices": [
+            "Seeker",
+            "Keeper",
+            "Beater",
+            "Chaser"
+          ],
+          "answer": "Seeker",
+          "topic": "plot",
+          "seconds": 8
+        },
+        {
+          "tier": "fan",
+          "type": "tf",
+          "q": "Ron has a pet rat named Scabbers.",
+          "answer": true,
+          "topic": "characters",
+          "seconds": 6
+        },
+        {
+          "tier": "fan",
+          "type": "tf",
+          "q": "Sirius Black is Harry's uncle.",
+          "answer": false,
+          "topic": "characters",
+          "seconds": 6
+        },
+        {
+          "tier": "fan",
+          "type": "exact",
+          "q": "Which spell knocks the wand out of an opponent's hand?",
+          "answer": "Expelliarmus",
+          "accept": [
+            "Expelliarmus"
+          ],
+          "topic": "powers",
+          "seconds": 10
+        },
+        {
+          "tier": "real_one",
+          "type": "mc",
+          "q": "Who turns out to be the Half-Blood Prince?",
+          "choices": [
+            "Severus Snape",
+            "Tom Riddle",
+            "Sirius Black",
+            "Remus Lupin"
+          ],
+          "answer": "Severus Snape",
+          "topic": "characters",
+          "seconds": 9
+        },
+        {
+          "tier": "real_one",
+          "type": "mc",
+          "q": "What form does Harry's Patronus take?",
+          "choices": [
+            "Stag",
+            "Otter",
+            "Doe",
+            "Phoenix"
+          ],
+          "answer": "Stag",
+          "topic": "powers",
+          "seconds": 9
+        },
+        {
+          "tier": "real_one",
+          "type": "tf",
+          "q": "Dobby is freed when Lucius Malfoy is tricked into handing him a sock.",
+          "answer": true,
+          "topic": "plot",
+          "seconds": 7
+        },
+        {
+          "tier": "real_one",
+          "type": "tf",
+          "q": "Neville Longbottom is in Hufflepuff.",
+          "answer": false,
+          "topic": "characters",
+          "seconds": 7
+        },
+        {
+          "tier": "real_one",
+          "type": "exact",
+          "q": "What is the name of the three-headed dog guarding the trapdoor?",
+          "answer": "Fluffy",
+          "accept": [
+            "Fluffy"
+          ],
+          "topic": "characters",
+          "seconds": 12
+        }
+      ]
+    },
+    {
+      "id": "star_wars",
+      "name": "Star Wars",
+      "category": "movie",
+      "questions": [
+        {
+          "tier": "casual",
+          "type": "mc",
+          "q": "What is the name of Han Solo's ship?",
+          "choices": [
+            "Millennium Falcon",
+            "X-wing",
+            "Slave I",
+            "Star Destroyer"
+          ],
+          "answer": "Millennium Falcon",
+          "topic": "places",
+          "seconds": 6
+        },
+        {
+          "tier": "casual",
+          "type": "mc",
+          "q": "Who is revealed to be Luke Skywalker's father?",
+          "choices": [
+            "Darth Vader",
+            "Obi-Wan Kenobi",
+            "Yoda",
+            "Han Solo"
+          ],
+          "answer": "Darth Vader",
+          "topic": "plot",
+          "seconds": 6
+        },
+        {
+          "tier": "casual",
+          "type": "tf",
+          "q": "Chewbacca is a Wookiee.",
+          "answer": true,
+          "topic": "characters",
+          "seconds": 4
+        },
+        {
+          "tier": "casual",
+          "type": "tf",
+          "q": "Darth Vader's lightsaber is blue.",
+          "answer": false,
+          "topic": "powers",
+          "seconds": 4
+        },
+        {
+          "tier": "casual",
+          "type": "exact",
+          "q": "What is the name of the small blue-and-white astromech droid?",
+          "answer": "R2-D2",
+          "accept": [
+            "R2-D2",
+            "R2D2",
+            "R2",
+            "Artoo",
+            "Artoo-Detoo"
+          ],
+          "topic": "characters",
+          "seconds": 8
+        },
+        {
+          "tier": "fan",
+          "type": "mc",
+          "q": "What is Luke's home planet?",
+          "choices": [
+            "Tatooine",
+            "Naboo",
+            "Hoth",
+            "Endor"
+          ],
+          "answer": "Tatooine",
+          "topic": "places",
+          "seconds": 8
+        },
+        {
+          "tier": "fan",
+          "type": "mc",
+          "q": "On which ice planet is the Rebel base in The Empire Strikes Back?",
+          "choices": [
+            "Hoth",
+            "Dagobah",
+            "Bespin",
+            "Jakku"
+          ],
+          "answer": "Hoth",
+          "topic": "places",
+          "seconds": 8
+        },
+        {
+          "tier": "fan",
+          "type": "tf",
+          "q": "Princess Leia is Luke's twin sister.",
+          "answer": true,
+          "topic": "characters",
+          "seconds": 6
+        },
+        {
+          "tier": "fan",
+          "type": "tf",
+          "q": "Yoda trains Luke on the planet Naboo.",
+          "answer": false,
+          "topic": "places",
+          "seconds": 6
+        },
+        {
+          "tier": "fan",
+          "type": "exact",
+          "q": "What is the Empire's planet-destroying battle station in A New Hope?",
+          "answer": "Death Star",
+          "accept": [
+            "Death Star",
+            "The Death Star"
+          ],
+          "topic": "places",
+          "seconds": 10
+        },
+        {
+          "tier": "real_one",
+          "type": "mc",
+          "q": "Who throws Emperor Palpatine down the shaft in Return of the Jedi?",
+          "choices": [
+            "Darth Vader",
+            "Luke Skywalker",
+            "Princess Leia",
+            "Han Solo"
+          ],
+          "answer": "Darth Vader",
+          "topic": "plot",
+          "seconds": 9
+        },
+        {
+          "tier": "real_one",
+          "type": "mc",
+          "q": "What was Darth Vader's name before he turned to the dark side?",
+          "choices": [
+            "Anakin Skywalker",
+            "Ben Kenobi",
+            "Owen Lars",
+            "Ben Solo"
+          ],
+          "answer": "Anakin Skywalker",
+          "topic": "characters",
+          "seconds": 9
+        },
+        {
+          "tier": "real_one",
+          "type": "tf",
+          "q": "Obi-Wan Kenobi goes by the name Ben on Tatooine.",
+          "answer": true,
+          "topic": "characters",
+          "seconds": 7
+        },
+        {
+          "tier": "real_one",
+          "type": "tf",
+          "q": "Han Solo is frozen in carbonite on Hoth.",
+          "answer": false,
+          "topic": "plot",
+          "seconds": 7
+        },
+        {
+          "tier": "real_one",
+          "type": "exact",
+          "q": "Which bounty hunter takes the frozen Han Solo to Jabba?",
+          "answer": "Boba Fett",
+          "accept": [
+            "Boba Fett",
+            "Boba"
+          ],
+          "topic": "characters",
+          "seconds": 12
+        }
+      ]
+    },
+    {
+      "id": "dark_knight",
+      "name": "The Dark Knight Trilogy",
+      "category": "movie",
+      "questions": [
+        {
+          "tier": "casual",
+          "type": "mc",
+          "q": "Who plays Bruce Wayne in the trilogy?",
+          "choices": [
+            "Christian Bale",
+            "Ben Affleck",
+            "Robert Pattinson",
+            "Michael Keaton"
+          ],
+          "answer": "Christian Bale",
+          "topic": "characters",
+          "seconds": 6
+        },
+        {
+          "tier": "casual",
+          "type": "mc",
+          "q": "Who is the main villain of The Dark Knight?",
+          "choices": [
+            "The Joker",
+            "Bane",
+            "Scarecrow",
+            "The Penguin"
+          ],
+          "answer": "The Joker",
+          "topic": "characters",
+          "seconds": 6
+        },
+        {
+          "tier": "casual",
+          "type": "tf",
+          "q": "Bruce Wayne's butler is named Alfred.",
+          "answer": true,
+          "topic": "characters",
+          "seconds": 4
+        },
+        {
+          "tier": "casual",
+          "type": "tf",
+          "q": "Heath Ledger plays Bane.",
+          "answer": false,
+          "topic": "characters",
+          "seconds": 4
+        },
+        {
+          "tier": "casual",
+          "type": "exact",
+          "q": "What city does Batman protect?",
+          "answer": "Gotham",
+          "accept": [
+            "Gotham",
+            "Gotham City"
+          ],
+          "topic": "places",
+          "seconds": 8
+        },
+        {
+          "tier": "fan",
+          "type": "mc",
+          "q": "Who plays Bane in The Dark Knight Rises?",
+          "choices": [
+            "Tom Hardy",
+            "Cillian Murphy",
+            "Liam Neeson",
+            "Aaron Eckhart"
+          ],
+          "answer": "Tom Hardy",
+          "topic": "characters",
+          "seconds": 8
+        },
+        {
+          "tier": "fan",
+          "type": "mc",
+          "q": "Which character becomes Two-Face?",
+          "choices": [
+            "Harvey Dent",
+            "Jim Gordon",
+            "Lucius Fox",
+            "Ra's al Ghul"
+          ],
+          "answer": "Harvey Dent",
+          "topic": "characters",
+          "seconds": 8
+        },
+        {
+          "tier": "fan",
+          "type": "tf",
+          "q": "Cillian Murphy plays Scarecrow.",
+          "answer": true,
+          "topic": "characters",
+          "seconds": 6
+        },
+        {
+          "tier": "fan",
+          "type": "tf",
+          "q": "Gary Oldman plays Lucius Fox.",
+          "answer": false,
+          "topic": "characters",
+          "seconds": 6
+        },
+        {
+          "tier": "fan",
+          "type": "exact",
+          "q": "Who leads the League of Shadows in Batman Begins?",
+          "answer": "Ra's al Ghul",
+          "accept": [
+            "Ra's al Ghul",
+            "Ras al Ghul",
+            "Ra's al Gul",
+            "Ras al Gul"
+          ],
+          "topic": "characters",
+          "seconds": 10
+        },
+        {
+          "tier": "real_one",
+          "type": "mc",
+          "q": "Who plays Jim Gordon?",
+          "choices": [
+            "Gary Oldman",
+            "Michael Caine",
+            "Morgan Freeman",
+            "Aaron Eckhart"
+          ],
+          "answer": "Gary Oldman",
+          "topic": "characters",
+          "seconds": 9
+        },
+        {
+          "tier": "real_one",
+          "type": "mc",
+          "q": "What is the underground prison Bruce climbs out of in The Dark Knight Rises?",
+          "choices": [
+            "The Pit",
+            "Arkham Asylum",
+            "Blackgate Prison",
+            "The Narrows"
+          ],
+          "answer": "The Pit",
+          "topic": "places",
+          "seconds": 9
+        },
+        {
+          "tier": "real_one",
+          "type": "tf",
+          "q": "The Joker tells different stories about how he got his scars.",
+          "answer": true,
+          "topic": "characters",
+          "seconds": 7
+        },
+        {
+          "tier": "real_one",
+          "type": "tf",
+          "q": "Katie Holmes plays Rachel Dawes in both Batman Begins and The Dark Knight.",
+          "answer": false,
+          "topic": "characters",
+          "seconds": 7
+        },
+        {
+          "tier": "real_one",
+          "type": "exact",
+          "q": "Which hospital does the Joker blow up in The Dark Knight?",
+          "answer": "Gotham General",
+          "accept": [
+            "Gotham General",
+            "Gotham General Hospital"
+          ],
+          "topic": "places",
+          "seconds": 12
+        }
+      ]
+    },
+    {
+      "id": "spider_verse",
+      "name": "Spider-Verse",
+      "category": "movie",
+      "questions": [
+        {
+          "tier": "casual",
+          "type": "mc",
+          "q": "Who is the main hero of the Spider-Verse films?",
+          "choices": [
+            "Miles Morales",
+            "Peter Parker",
+            "Miguel O'Hara",
+            "Peter Porker"
+          ],
+          "answer": "Miles Morales",
+          "topic": "characters",
+          "seconds": 6
+        },
+        {
+          "tier": "casual",
+          "type": "mc",
+          "q": "What gives Miles his powers?",
+          "choices": [
+            "A radioactive spider bite",
+            "A lab accident with a chemical",
+            "An alien suit",
+            "A magic amulet"
+          ],
+          "answer": "A radioactive spider bite",
+          "topic": "powers",
+          "seconds": 6
+        },
+        {
+          "tier": "casual",
+          "type": "tf",
+          "q": "Miles lives in Brooklyn.",
+          "answer": true,
+          "topic": "places",
+          "seconds": 4
+        },
+        {
+          "tier": "casual",
+          "type": "tf",
+          "q": "Spider-Ham is a cartoon cat.",
+          "answer": false,
+          "topic": "characters",
+          "seconds": 4
+        },
+        {
+          "tier": "casual",
+          "type": "exact",
+          "q": "What is Miles's last name?",
+          "answer": "Morales",
+          "accept": [
+            "Morales"
+          ],
+          "topic": "characters",
+          "seconds": 8
+        },
+        {
+          "tier": "fan",
+          "type": "mc",
+          "q": "Who is the main villain of Into the Spider-Verse?",
+          "choices": [
+            "Kingpin",
+            "Doctor Octopus",
+            "Green Goblin",
+            "Vulture"
+          ],
+          "answer": "Kingpin",
+          "topic": "characters",
+          "seconds": 8
+        },
+        {
+          "tier": "fan",
+          "type": "mc",
+          "q": "Which villain covered in black spots causes trouble in Across the Spider-Verse?",
+          "choices": [
+            "The Spot",
+            "Prowler",
+            "Scorpion",
+            "Tombstone"
+          ],
+          "answer": "The Spot",
+          "topic": "characters",
+          "seconds": 8
+        },
+        {
+          "tier": "fan",
+          "type": "tf",
+          "q": "Miles's Uncle Aaron is secretly the Prowler.",
+          "answer": true,
+          "topic": "characters",
+          "seconds": 6
+        },
+        {
+          "tier": "fan",
+          "type": "tf",
+          "q": "Miles's father is a firefighter.",
+          "answer": false,
+          "topic": "characters",
+          "seconds": 6
+        },
+        {
+          "tier": "fan",
+          "type": "exact",
+          "q": "Who leads the Spider-Society in Across the Spider-Verse?",
+          "answer": "Miguel O'Hara",
+          "accept": [
+            "Miguel O'Hara",
+            "Miguel OHara",
+            "Miguel",
+            "Spider-Man 2099"
+          ],
+          "topic": "characters",
+          "seconds": 10
+        },
+        {
+          "tier": "real_one",
+          "type": "mc",
+          "q": "What is Peni Parker's robot called?",
+          "choices": [
+            "SP//dr",
+            "Mecha-Spider",
+            "Arachnobot",
+            "Web-Tank"
+          ],
+          "answer": "SP//dr",
+          "topic": "characters",
+          "seconds": 9
+        },
+        {
+          "tier": "real_one",
+          "type": "mc",
+          "q": "What is the number of Miles's home universe?",
+          "choices": [
+            "Earth-1610",
+            "Earth-616",
+            "Earth-928",
+            "Earth-65"
+          ],
+          "answer": "Earth-1610",
+          "topic": "places",
+          "seconds": 9
+        },
+        {
+          "tier": "real_one",
+          "type": "tf",
+          "q": "Spider-Man Noir comes from a black-and-white world set in the 1930s.",
+          "answer": true,
+          "topic": "places",
+          "seconds": 7
+        },
+        {
+          "tier": "real_one",
+          "type": "tf",
+          "q": "Gwen Stacy's father is a firefighter.",
+          "answer": false,
+          "topic": "characters",
+          "seconds": 7
+        },
+        {
+          "tier": "real_one",
+          "type": "exact",
+          "q": "What is the number of Gwen Stacy's home universe?",
+          "answer": "Earth-65",
+          "accept": [
+            "Earth-65",
+            "Earth 65",
+            "65"
+          ],
+          "topic": "places",
+          "seconds": 12
+        }
+      ]
+    }
+  ]
+}

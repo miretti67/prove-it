@@ -1,0 +1,63 @@
+# Prove It
+
+**you know it? prove it.**
+
+A survival quiz game master that lives on a [Fly.io Sprite](https://sprites.dev). You run down an endless dark corridor while questions close in like doors. Answer right and the door opens and you speed up. Answer wrong or too slow and the floor cracks under you. 500 players start. One wrong answer and you're out.
+
+Built for [Fly.io Hacksgiving 2026](https://fly.io/hacksgiving/).
+
+## Three arenas, one engine
+
+- **Fandom.** Pick an anime, movie, show or book (or type any title) and prove you really know it, at casual, fan or real-one difficulty.
+- **Study.** Upload a PDF or paste your notes, pick a chapter range, and survive it. Headings like "Chapter 2" become the ranges.
+- **Articles.** Paste a link and prove you actually read it. Writers can drop a badge at the end of a post to reward true readers.
+
+## Why it's an agent, not a quiz
+
+The game master lives on its own always-on computer and remembers you:
+
+- **It remembers what killed you.** Replays come back harder on the topics you missed, and the final round throws every miss back at you with half the time and one life.
+- **It sets the pace.** Every question gets its own clock, 3 to 12 seconds, based on difficulty and your history, so you never settle into a rhythm.
+- **It runs the chaos.** Random surges (double points, half the time), blackouts (the question shows for one second) and glitches (the darkness freezes for a free question).
+- **It keeps your record.** Your files, weak spots, win streak and rank (Contestant, Survivor, Veteran, Watcher, Game Master) live on the Sprite's disk, so dying knocks you back down.
+- **Game Day.** The same set of questions for everyone, once a day, so players can compare how far they got.
+
+## How it uses Sprites
+
+- Runs as a Sprite service that starts on boot, restarts on crash and wakes on HTTP requests (`scripts/sprite-setup.sh`).
+- Questions are written by an LLM through a **Sprites connector** (Ollama Cloud, with OpenRouter as a backup). The gateway attaches the key, so no API key lives on the Sprite.
+- Player records, uploaded notes and the death log persist on the Sprite's filesystem.
+- A built-in question bank keeps the game moving if the model is slow.
+
+## Scenes
+
+The corridor is the default. A second scene, the chamber (walls close in, a scanner sweeps the floor), is swappable with `SCENE=chamber` on the server or `?scene=chamber` in the URL.
+
+## LLM path
+
+The game talks to the model only through a Sprites connector gateway URL (`LLM_PROVIDER=sprites-ollama` or `sprites-openrouter` plus `SPRITES_CONNECTION_ID`). No provider key lives in the code or the repo. For testing while the connector account has no credits, `GROQ_KEY_FILE` can point at a key file outside the repo; remove that env var to turn the test fallback off.
+
+## Run it
+
+On a Sprite, from the repo folder:
+
+```bash
+SPRITES_CONNECTION_ID=conn_xxx ./scripts/sprite-setup.sh
+```
+
+Locally:
+
+```bash
+npm start            # uses OLLAMA_API_KEY, OPENROUTER_API_KEY, or a mock model
+```
+
+Node 20+. No other dependencies to run the server.
+
+## Coming next
+
+- YouTube arena: paste a video link and prove you watched it.
+- Ghost races against real past runs in Tug of War.
+
+## Credits
+
+Built by [@miretti47](https://x.com/miretti47) for Fly.io Hacksgiving. MIT license.
