@@ -54,14 +54,21 @@ for (const list of Object.values(BANK)) for (const b of list) ANS[b.q] = b.kind 
       if (wrong) { await sleep(900); await shot(prefix + '-fall'); break; }
       if (k === 0 && shots.open) { await sleep(330); await shot(prefix + '-door-open'); }
     }
-    await page.waitForSelector('#result:not(.hidden)', { timeout: 40000 }); await sleep(800);
+    await page.waitForFunction(() => !document.querySelector('#result').classList.contains('hidden') || !document.querySelector('#lift').classList.contains('hidden'), { timeout: 40000 });
+    if (await page.$eval('#lift', (e) => !e.classList.contains('hidden'))) { await sleep(600); await shot(prefix + '-elevator'); await sleep(700); await shot(prefix + '-elevator-up'); return 'lift'; }
+    await sleep(800);
     await shot(prefix + '-result');
   }
   await page.click('#ladder .gcard[data-k="1"]');
   await run('04', { dieAt: 4, shots: { intro: true, q: true, open: true, tunnel: true, surge: true, blackout: true } });
   await page.click('#res-again');
   await page.waitForSelector('#intro:not(.hidden)'); await sleep(1300); await shot('05-rerun-intro');
-  await run('05', { shots: { q: true, surge: true } });
+  const how = await run('05', { shots: { q: true, surge: true } });
+  if (how === 'lift') {
+    await page.waitForSelector('#intro:not(.hidden)', { timeout: 20000 }); await sleep(1000); await shot('06-floor2-intro');
+    await page.waitForSelector('#intro.hidden', { timeout: 45000 }); await sleep(600); await shot('06-floor2-ice');
+    await page.click('#g-quit'); await page.waitForSelector('#result:not(.hidden)', { timeout: 20000 }); await sleep(1500);
+  }
   await page.click('#res-back'); await page.waitForSelector('#s-source.active'); await sleep(700);
   await shot('06-ladder-after');
   await page.click('[data-back]'); await page.waitForSelector('#s-lobby.active'); await sleep(600);

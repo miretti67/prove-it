@@ -2,7 +2,7 @@
 
 **you know it? prove it.**
 
-A survival quiz game master that lives on a [Fly.io Sprite](https://sprites.dev). You run down an endless dark corridor while questions close in like doors. Answer right and the door opens and you speed up. Answer wrong or too slow and the floor cracks under you. 500 players start. One wrong answer and you're out.
+A survival quiz game master that lives on a [Fly.io Sprite](https://sprites.dev). You run a dark hallway of doors, one question per door. Answer right and the door opens and you speed up. Answer wrong or too slow and it slams shut. Clear every door on a floor and the elevator takes you up to a harder one. 500 players start. One wrong answer and you're out.
 
 Built for [Fly.io Hacksgiving 2026](https://fly.io/hacksgiving/).
 
@@ -31,7 +31,7 @@ The game master lives on its own always-on computer and remembers you:
 
 ## Scenes
 
-The corridor is the default. A second scene, the chamber (walls close in, a scanner sweeps the floor), is swappable with `SCENE=chamber` on the server or `?scene=chamber` in the URL.
+Floors: 1 is the corridor of doors, 2 is Thin Ice (true or false panels), 3 is Tug of War against a ghost, 4 is Lights Out (every miss comes back at half time, last question has no options). An elevator ride plays between floors. The corridor is the default scene. A second scene, the chamber (walls close in, a scanner sweeps the floor), is swappable with `SCENE=chamber` on the server or `?scene=chamber` in the URL.
 
 ## LLM path (Sprites OpenRouter connector)
 

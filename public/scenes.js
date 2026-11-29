@@ -2,6 +2,7 @@
 //   scene.setFrac(f)  0..1 time left        scene.question({event})  new question / new door
 //   scene.right(fast) fast 0..1              scene.wrong() -> Promise (door slam / floor gives way)
 //   scene.setMode({surge, glitch})           scene.idle(bool) attract mode for the title screen
+// Scenes: elevator (default), corridor, chamber.
 (function () {
   const TAU = Math.PI * 2;
   function base(canvas, opts) {
@@ -202,5 +203,106 @@
       destroy() { cancelAnimationFrame(raf); ro.disconnect(); },
     };
   }
-  window.Scenes = { corridor, chamber };
+
+  // elevator climb: the player stands in a lift. each right answer is a floor up; a miss snaps the cable
+  function elevator(canvas, opts = {}) {
+    const { ctx, st, ro } = base(canvas, opts);
+    const L = { floor: opts.floor || 1, scroll: 0, vel: 0, rise: 0, door: 1, doorT: 1, drop: 0, dropV: 0, snapped: false, flicker: 0, sparks: [] };
+    let raf, last = performance.now();
+    function frame(now) {
+      const dt = Math.min(0.05, (now - last) / 1000); last = now; st.t += dt;
+      // rise: scroll the shaft down while the car "goes up"
+      if (st.idle) L.scroll += dt * 0.35;
+      if (L.rise > 0) { const step = Math.min(L.rise, dt * (1.6 + st.boost * 1.2)); L.scroll += step; L.rise -= step; if (L.rise <= 0.001) { L.rise = 0; L.doorT = 1; } }
+      L.door += (L.doorT - L.door) * Math.min(1, dt * 12);
+      st.boost *= Math.pow(0.3, dt); st.kick *= Math.pow(0.02, dt);
+      if (L.snapped) { L.dropV += dt * 2.6; L.drop += L.dropV * dt; }
+      L.flicker = Math.max(0, L.flicker - dt);
+      draw(); raf = requestAnimationFrame(frame);
+    }
+    function draw() {
+      const { W, H } = st; const gold = st.surge; const lit = st.idle ? 1 : st.glitch ? 1 : st.frac;
+      ctx.save(); if (st.kick > 0.5) ctx.translate(0, st.kick * 0.6);
+      ctx.fillStyle = gold ? '#120c02' : '#030506'; ctx.fillRect(0, -20, W, H + 40);
+      const FH = H * 0.62; // one floor in pixels
+      const off = (L.scroll * FH) % FH;
+      const carW = Math.min(W * 0.46, H * 0.55), carH = H * 0.6, carX = W / 2 - carW / 2, carY = H * 0.24 + L.drop * H;
+      // shaft rails
+      ctx.fillStyle = gold ? '#3a2a08' : '#0d1419'; ctx.fillRect(W * 0.12, 0, 8, H); ctx.fillRect(W * 0.88 - 8, 0, 8, H);
+      // floor slabs scrolling past, with numbers; lamps above you go out floor by floor (the clock)
+      const base = Math.floor(L.scroll);
+      for (let k = -1; k < 4; k++) {
+        const y = carY + carH + 6 - (k + 1) * FH + off + (L.drop * H) * -1 * 0; // slab under floor (base+k+1)
+        const fl = L.floor - 1 + (k + 1) - Math.floor(L.scroll - base);
+        ctx.fillStyle = gold ? '#4a360c' : '#141c22'; ctx.fillRect(0, y, W, 10);
+        ctx.fillStyle = gold ? 'rgba(255,210,120,.55)' : 'rgba(170,200,220,.35)'; ctx.font = '800 12px "JetBrains Mono", monospace'; ctx.textAlign = 'left';
+        if (fl > 0) ctx.fillText(`F${fl}`, 8, y - 6);
+      }
+      // lamps column above the car: top ones die first
+      const N = 8; const litN = Math.ceil(lit * N);
+      for (let i = 0; i < N; i++) {
+        const y = carY - 14 - i * ((carY - 6) / N) ; if (y < 2) continue;
+        const on = (i < litN) && !(L.flicker > 0 && Math.random() < 0.5);
+        ctx.fillStyle = on ? (gold ? '#ffd27a' : '#dff3ff') : '#1a1f24';
+        if (on) { ctx.shadowColor = gold ? '#ffbf47' : '#bfe6ff'; ctx.shadowBlur = 12; }
+        ctx.beginPath(); ctx.arc(W * 0.88 - 22, y, 4, 0, TAU); ctx.fill(); ctx.beginPath(); ctx.arc(W * 0.12 + 22, y, 4, 0, TAU); ctx.fill(); ctx.shadowBlur = 0;
+      }
+      // speed lines while rising
+      if (L.rise > 0 || st.idle || gold) {
+        ctx.strokeStyle = gold ? 'rgba(255,210,120,.35)' : 'rgba(200,230,255,.2)'; ctx.lineWidth = 1.5;
+        for (let i = 0; i < 14; i++) { const x = ((i * 73) % W); const y0 = ((st.t * 900 + i * 131) % (H + 80)) - 40; ctx.beginPath(); ctx.moveTo(x, y0); ctx.lineTo(x, y0 + 30 + st.boost * 30); ctx.stroke(); }
+      }
+      // cable
+      ctx.strokeStyle = '#6b7780'; ctx.lineWidth = 3;
+      if (!L.snapped) { ctx.beginPath(); ctx.moveTo(W / 2, 0); ctx.lineTo(W / 2, carY); ctx.stroke(); }
+      else { ctx.beginPath(); ctx.moveTo(W / 2, 0); ctx.lineTo(W / 2 + 6, carY * 0.25 - L.drop * 30); ctx.stroke(); }
+      for (const p of L.sparks) { p.x += p.vx; p.y += p.vy; p.vy += 0.4; p.l -= 1; ctx.fillStyle = `rgba(255,${180 + (p.l % 60)},80,${p.l / 30})`; ctx.fillRect(p.x, p.y, 2, 2); }
+      L.sparks = L.sparks.filter((p) => p.l > 0);
+      // the car
+      const flick = L.flicker > 0 && Math.random() < 0.55;
+      ctx.fillStyle = gold ? '#2a1d06' : '#0b1116'; ctx.strokeStyle = gold ? '#ffcf6a' : '#5f7a8c'; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.roundRect(carX - 6, carY - 6, carW + 12, carH + 12, 8); ctx.fill(); ctx.stroke();
+      // interior light
+      const inside = ctx.createLinearGradient(0, carY, 0, carY + carH);
+      const glow = flick ? 0.05 : 0.25 + 0.6 * lit;
+      inside.addColorStop(0, gold ? `rgba(255,205,110,${glow})` : `rgba(210,235,255,${glow * 0.8})`); inside.addColorStop(1, `rgba(10,14,18,${0.9})`);
+      ctx.fillStyle = inside; ctx.fillRect(carX, carY, carW, carH);
+      // the player
+      drawRunner(ctx, W / 2, carY + carH - 4, carH * 0.78, 0, st.num, 1, true, gold);
+      // doors
+      const dw = (carW / 2) * (1 - L.door);
+      ctx.fillStyle = gold ? 'rgba(90,65,15,.92)' : 'rgba(28,38,46,.94)';
+      ctx.fillRect(carX, carY, dw, carH); ctx.fillRect(carX + carW - dw, carY, dw, carH);
+      ctx.strokeStyle = 'rgba(160,200,225,.4)'; ctx.lineWidth = 1; if (dw > 2) { ctx.strokeRect(carX, carY, dw, carH); ctx.strokeRect(carX + carW - dw, carY, dw, carH); }
+      // floor display
+      ctx.fillStyle = '#05080a'; ctx.fillRect(W / 2 - 34, carY - 30, 68, 20);
+      ctx.fillStyle = L.snapped ? '#ff5a4a' : gold ? '#ffd27a' : '#ff8a4a'; ctx.font = '800 14px "JetBrains Mono", monospace'; ctx.textAlign = 'center';
+      ctx.fillText(L.snapped ? '▼ ▼ ▼' : `▲ ${String(L.floor).padStart(2, '0')}`, W / 2, carY - 15);
+      // darkness from above + vignette
+      const dark = st.idle ? 0.1 : (1 - lit);
+      const g = ctx.createLinearGradient(0, 0, 0, H); g.addColorStop(0, `rgba(0,0,0,${0.35 + dark * 0.6})`); g.addColorStop(0.6, `rgba(0,0,0,${dark * 0.35})`); g.addColorStop(1, 'rgba(0,0,0,.5)');
+      ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+      if (flick) { ctx.fillStyle = 'rgba(0,0,0,.55)'; ctx.fillRect(0, 0, W, H); }
+      if (gold) { ctx.fillStyle = 'rgba(255,190,60,.07)'; ctx.fillRect(0, 0, W, H); }
+      ctx.restore();
+      if (st.glitch && Math.random() < 0.25) { const y = Math.random() * H, h = 4 + Math.random() * 18, dx = (Math.random() - 0.5) * 30; ctx.drawImage(canvas, 0, y * st.dpr, W * st.dpr, h * st.dpr, dx, y, W, h); ctx.fillStyle = 'rgba(80,255,220,.12)'; ctx.fillRect(0, y, W, h); }
+    }
+    raf = requestAnimationFrame(frame);
+    return {
+      name: 'elevator',
+      setFrac(f) { st.frac = f; }, setMode(m) { Object.assign(st, m); }, idle(b) { st.idle = b; },
+      setFloor(n) { L.floor = n; },
+      question() { L.snapped = false; L.drop = 0; L.dropV = 0; L.doorT = 1; },
+      right(fast = 0.5) { L.doorT = 0; st.boost = 0.6 + fast * 1.6; st.kick = 5 + fast * 12; setTimeout(() => { L.rise += 1; L.floor += 1; }, 140); },
+      wrong() {
+        return new Promise((res) => {
+          L.flicker = 0.55; L.doorT = 0;
+          setTimeout(() => { L.snapped = true; for (let i = 0; i < 40; i++) L.sparks.push({ x: st.W / 2, y: (st.H * 0.24) * 0.6, vx: (Math.random() - 0.5) * 6, vy: -Math.random() * 4, l: 20 + Math.random() * 20 }); }, 520);
+          setTimeout(res, 1500);
+        });
+      },
+      destroy() { cancelAnimationFrame(raf); ro.disconnect(); },
+    };
+  }
+  window.Scenes = { corridor, chamber, elevator };
 })();

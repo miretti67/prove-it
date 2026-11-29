@@ -148,7 +148,7 @@ $('#st-go').onclick = async () => {
     }
     const v = await api('source/study', body); openSource(v.id);
   } catch (er) { $('#st-err').textContent = er.message; }
-  btn.disabled = false; btn.textContent = 'Build my corridor';
+  btn.disabled = false; btn.textContent = 'Build my floors';
 };
 $('#ar-go').onclick = async () => {
   const btn = $('#ar-go'); $('#ar-err').textContent = '';
@@ -186,7 +186,7 @@ function renderSource() {
   $('#ladder').innerHTML = v.games.map((g) => {
     const st = g.locked ? '🔒' : g.survived ? '✓ CLEARED' : g.deaths ? `✕ ${g.deaths}` : 'RUN';
     const extra = g.type === 'ice' && g.glassAt ? ` · back on panel ${g.glassAt + 1}` : '';
-    return `<div class="card gcard ${g.locked ? 'locked' : ''} ${g.survived ? 'won' : ''}" data-k="${g.k}"><div class="gk">${g.k === 4 ? 'F' : g.k}</div><div style="flex:1"><h4>${esc(g.name)}</h4><p><span class="rg">${esc(g.label)}</span>${extra}</p><p>${esc(g.blurb)}</p></div><div class="st">${st}</div></div>`;
+    return `<div class="card gcard ${g.locked ? 'locked' : ''} ${g.survived ? 'won' : ''}" data-k="${g.k}"><div class="gk">${g.k}</div><div style="flex:1"><h4>Floor ${g.k} · ${esc(g.name)}</h4><p><span class="rg">${esc(g.label)}</span>${extra}</p><p>${esc(g.blurb)}</p></div><div class="st">${st}</div></div>`;
   }).join('');
   $$('#ladder .gcard').forEach((c) => (c.onclick = () => {
     const g = v.games[c.dataset.k - 1];
@@ -230,13 +230,15 @@ function kick(px) { const g = $('#s-game'); g.style.setProperty('--k', px + 'px'
 function setFuse(f, mode) { $('#fuse-bar').style.transform = `scaleX(${f})`; $('#fuse-spark').style.left = `${f * 100}%`; const fu = $('#fuse'); fu.classList.toggle('surge', mode === 'surge'); fu.classList.toggle('frozen', mode === 'glitch'); }
 function newScene() {
   G.scene?.destroy();
-  G.scene = Scenes[S.scene in Scenes ? S.scene : 'corridor']($('#scene'), { num: S.me.num });
+  G.sceneName = S.scene in Scenes ? S.scene : 'corridor';
+  G.scene = Scenes[S.scene in Scenes ? S.scene : 'corridor']($('#scene'), { num: S.me.num, floor: G.r?.game || 1 });
 }
 
 async function startRound(opts, src) {
   Snd.init();
   let r;
   try { r = await api('round/start', { pid: S.me.id, ...opts }); } catch (e) { return toast(e.message, 3000); }
+  r.sid = r.sid || opts.sid;
   Object.assign(G, { r, opts, src, i: 0, over: false, pos: 0, next: null, score: 0, streak: 0, cleared: 0, best: null, surgeOn: false, alive: 500 });
   show('s-game'); crowdInit(); setLeft(500); $('#g-score').textContent = '0';
   $('#g-name').textContent = r.name.replace(/^Game Day · /, 'Game Day');
@@ -252,12 +254,12 @@ async function startRound(opts, src) {
   $('#answers').innerHTML = ''; $('#q-text').textContent = ''; $('#q-claim').classList.add('hidden'); $('#precision').classList.add('hidden'); $('#event-tag').classList.add('hidden');
   setFuse(1);
   const blurbs = {
-    corridor: 'Every question is a door closing ahead of you. The lights behind you go out one by one. Right opens it. Wrong or slow and the floor gives way.',
+    corridor: 'A hallway of doors, one question each. Right opens it. Wrong or slow and it slams. The lights behind you go out one by one. Clear every door to reach the elevator.',
     ice: '8 panels of ice. Each is true or false. One wrong step and it cracks.',
     tug: 'Every right answer pulls the rope your way. The ghost never stops pulling.',
     lights: 'Everything that ever got you comes back. Half the time. One life. The last one has no options.',
   };
-  $('#intro-k').textContent = opts.daily ? 'GAME DAY' : r.game ? (r.game === 4 ? 'FINAL' : `GAME ${r.game}`) : 'FREE RUN';
+  $('#intro-k').textContent = opts.daily ? 'GAME DAY' : r.game ? (r.game === 4 ? 'FLOOR 4 · FINAL' : `FLOOR ${r.game}`) : 'FREE RUN';
   $('#intro-name').textContent = r.name.replace(/^Game Day · /, '');
   $('#intro-blurb').textContent = blurbs[r.type] + (r.type === 'ice' && r.startPanel ? ` You restart on panel ${r.startPanel + 1}.` : '');
   const line = (r.intercom || [])[0];
@@ -268,7 +270,7 @@ async function startRound(opts, src) {
   if (line) Snd.speak(line);
   for (let c = 3; c > 0; c--) { $('#intro-count').textContent = c; Snd.heart(); buzz(40); await sleep(line ? 1000 : 800); }
   let waited = 0;
-  while (!first.done && waited < 40000) { $('#intro-count').textContent = '…'; $('#intro-wait').textContent = 'The game master is writing your doors…'; await sleep(200); waited += 200; }
+  while (!first.done && waited < 40000) { $('#intro-count').textContent = '…'; $('#intro-wait').textContent = 'The game master is building this floor…'; await sleep(200); waited += 200; }
   $('#intro-wait').textContent = ''; $('#intro').classList.add('hidden');
   const q = await first.p;
   if (!q || q.error) { toast(q?.error || 'The game master froze. Try again.', 3500); return backToSource(); }
@@ -287,6 +289,8 @@ function playQuestion(q) {
   if (q.survived) { G.over = true; return showResult({ status: 'survived', player: q.player, left: q.left }); }
   G.q = q; G.i = q.i; G.answered = false; G.next = q.i + 1 < q.n ? fetchQ(q.i + 1) : null;
   const r = G.r, ev = q.event;
+  const fl = r.game || 1, unit = r.type === 'ice' ? 'PANEL' : 'DOOR';
+  $('#g-name').textContent = `FLOOR ${fl} · ${unit} ${(r.startPanel || 0) + q.i + 1}/${(r.startPanel || 0) + q.n}`;
   $('#q-count').textContent = `${r.type === 'ice' ? 'panel' : 'door'} ${(r.startPanel || 0) + q.i + 1} / ${(r.startPanel || 0) + q.n}`;
   const tp = $('#q-topic'); tp.textContent = q.returning ? '↩ this got you before' : q.topic || ''; tp.classList.toggle('ret', !!q.returning);
   const qt = $('#q-text'); qt.textContent = q.q; qt.classList.remove('blackout');
@@ -309,7 +313,7 @@ function playQuestion(q) {
   G.scene?.question({ event: ev });
   if (ev === 'surge') { tag.textContent = 'SURGE · 2× · HALF TIME'; tag.className = 'event-tag'; if (!wasSurge) { Snd.surge(); intercom('surge. double points. half the time.'); buzz([20, 30, 20]); } }
   if (ev === 'blackout') { tag.textContent = 'BLACKOUT'; tag.className = 'event-tag blackout'; G.blackT = setTimeout(() => qt.classList.add('blackout'), 1000); intercom('blackout. one second. remember it.', { ms: 1800 }); }
-  if (ev === 'glitch') { tag.textContent = 'GLITCH · FREE DOOR'; tag.className = 'event-tag glitch'; intercom('...glitch. the dark froze. this one is free.'); }
+  if (ev === 'glitch') { tag.textContent = 'GLITCH · FREE DOOR'; tag.className = 'event-tag glitch'; intercom('...glitch. the dark froze. this door is free.'); }
   // clock: uneven, sometimes speeds up halfway, freezes on a glitch
   const ms = q.sec * 1000; G.ms = ms; G.t0 = performance.now(); G.elapsed = 0; let lastT = G.t0; let sped = false;
   setLeft(Math.min(G.alive, q.left)); liveDrain(Math.round(q.left - (q.left - (q.leftNext ?? q.left)) * 0.7), ms);
@@ -348,6 +352,7 @@ async function tugEnd(won) {
   const res = await api(`round/${G.r.id}/finish`, { won, i: G.i }).catch(() => ({ status: won ? 'survived' : 'dead' }));
   if (res.player) S.me = res.player;
   if (!won) { Snd.wrong(); await sleep(500); }
+  else if (G.r.game && G.r.game < 4 && !G.opts.custom) return elevatorTo(G.r.game + 1);
   showResult(res);
 }
 $('#precision').onsubmit = (e) => { e.preventDefault(); answer({ text: $('#in-precision').value }); };
@@ -390,11 +395,31 @@ async function answer(a, btn) {
     return showResult(res);
   }
   setLeft(Math.min(G.alive, res.left)); killSome(Math.min(3, 1 + Math.floor(Math.random() * 3)), true);
-  if (res.status === 'survived') { G.over = true; await sleep(800); return showResult(res); }
+  if (res.status === 'survived') {
+    G.over = true;
+    if (r.game && r.game < 4 && !G.opts.daily && !G.opts.custom) { await sleep(500); return elevatorTo(r.game + 1); }
+    await sleep(800); return showResult(res);
+  }
   await sleep(q.type === 'tf' ? 500 : 650);
   const nq = await G.next.p;
   if (!nq || nq.error) { toast(nq?.error || 'lost the next door'); return backToSource(); }
   Snd.droneStart(); playQuestion(nq);
+}
+// clearing a floor: the runner reaches the elevator, doors close, the counter climbs, doors open on a harder floor
+const FLOOR_NAMES = { 2: 'Thin Ice', 3: 'Tug of War', 4: 'Lights Out' };
+async function elevatorTo(next) {
+  stopAll();
+  const o = $('#lift'); o.classList.remove('hidden');
+  $('#lift-k').textContent = 'FLOOR CLEARED · ELEVATOR'; $('#lift-floor').textContent = `FLOOR ${next - 1}`; $('#lift-sub').textContent = `${G.score} pts · streak ${S.me.streak}`;
+  const sc = Scenes.elevator($('#lift-canvas'), { num: S.me.num, floor: next - 1 });
+  intercom('floor cleared. get in.', { ms: 1200 });
+  await sleep(450);
+  sc.right(0.8);
+  Snd.tone(180, 1.1, 'sawtooth', 0.05, 0, 720); Snd.noise(1.0, 0.12, 300, 2500);
+  await sleep(700); $('#lift-floor').textContent = `FLOOR ${next}`; $('#lift-sub').textContent = FLOOR_NAMES[next] || ''; Snd.tone(1318, 0.5, 'sine', 0.12); buzz(30);
+  await sleep(1100);
+  sc.destroy(); o.classList.add('hidden');
+  startRound({ sid: G.r.sid, game: next, tier: G.r.tier }, G.src);
 }
 function showResult(res) {
   clearTimers(); Snd.droneStop(); document.body.classList.remove('playing');
@@ -402,8 +427,8 @@ function showResult(res) {
   const r = G.r, dead = res.status === 'dead';
   const o = $('#result'); o.className = 'overlay ' + (dead ? 'dead' : 'won');
   $('#res-k').textContent = `PLAYER ${pad(S.me.num)} · ${S.me.name}`;
-  $('#res-title').textContent = dead ? (r.type === 'ice' ? 'THE ICE CRACKED' : 'THE FLOOR GAVE WAY') : r.game === 4 ? 'YOU PROVED IT' : 'DOOR OPEN';
-  $('#res-reason').textContent = dead ? res.reason || 'Out.' : r.game && r.game < 4 ? 'The next game is open.' : 'Every door, cleared.';
+  $('#res-title').textContent = dead ? (r.type === 'ice' ? 'THE ICE CRACKED' : G.sceneName === 'elevator' ? 'THE CABLE SNAPPED' : 'THE DOOR SLAMMED') : r.game === 4 ? 'YOU PROVED IT' : 'FLOOR CLEARED';
+  $('#res-reason').textContent = dead ? res.reason || 'Out.' : r.game && r.game < 4 ? 'The next game is open.' : 'Every floor, cleared.';
   const ans = $('#res-ans');
   if (dead && (res.answerText || res.killer)) { ans.innerHTML = `${res.killer ? `<p>what got you: <b class="killer">${esc(res.killer)}</b></p>` : ''}${res.answerText ? `<p>the answer was <b>${esc(res.answerText)}</b></p>` : ''}${res.why ? `<p class="sub">${esc(res.why)}</p>` : ''}`; ans.classList.remove('hidden'); } else ans.classList.add('hidden');
   const left = dead ? res.leftWhenDied ?? G.alive : res.left ?? G.alive;
@@ -417,7 +442,7 @@ function showResult(res) {
   };
   const t = G.src.title, tier = r.tier === 'real' ? 'real one' : r.tier;
   const text = G.opts.daily ? dailyShareText({ dead, reached: G.i, left }, { day: new Date().toISOString().slice(0, 10), title: t })
-    : dead ? `Prove It · ${t} (${tier}): player ${pad(S.me.num)} fell at door ${G.i + 1} in ${r.name}. ${left} of 500 were still standing. ${G.score} pts.\nyou know ${t.toLowerCase()}? prove it.`
+    : dead ? `Prove It · ${t} (${tier}): player ${pad(S.me.num)} fell at floor ${r.game || 1}, door ${G.i + 1}. ${left} of 500 were still standing. ${G.score} pts.\nyou know ${t.toLowerCase()}? prove it.`
     : `Prove It · ${t} (${tier}): player ${pad(S.me.num)} cleared ${r.name}. only ${left} of 500 made it. ${G.score} pts.\nyou know ${t.toLowerCase()}? prove it.`;
   $('#res-share').onclick = () => share(text, location.origin + (r.sid && !G.opts.daily ? '/?play=' + r.sid : ''));
   $('#res-back').onclick = backToSource;

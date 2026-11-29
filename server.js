@@ -13,7 +13,7 @@ const PORT = Number(process.env.PORT || 8080);
 const DATA = path.resolve(process.env.DATA_DIR || path.join(__dirname, 'data'));
 const PUB = path.join(__dirname, 'public');
 const START_PLAYERS = 500;
-const SCENE = process.env.SCENE || 'corridor'; // corridor | chamber
+const SCENE = process.env.SCENE || 'corridor'; // corridor | chamber | elevator
 for (const d of ['players', 'sources', 'pool', 'daily']) fs.mkdirSync(path.join(DATA, d), { recursive: true });
 
 // ---------- tiny JSON store ----------
@@ -37,7 +37,7 @@ const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
 
 // ---------- games, tiers, ranks ----------
 const GAMES = {
-  1: { k: 1, type: 'corridor', name: 'The Corridor', n: 7, sec: 9, blurb: 'Every question is a door closing ahead of you. The lights behind you go out one by one. Right opens it. Wrong or slow and the floor gives way.' },
+  1: { k: 1, type: 'corridor', name: 'The Corridor', n: 6, sec: 9, blurb: 'A hallway of doors, one question each. Right opens it. Wrong or slow and it slams. Clear them all to reach the elevator.' },
   2: { k: 2, type: 'ice', name: 'Thin Ice', n: 8, sec: 8, blurb: '8 panels of ice. True or false. One wrong step and it cracks. You restart on the panel you fell through.' },
   3: { k: 3, type: 'tug', name: 'Tug of War', n: 14, sec: 9, blurb: 'Race a ghost. Every right answer pulls the rope. Wrong answers hand it slack.' },
   4: { k: 4, type: 'lights', name: 'Lights Out', n: 7, sec: 6, blurb: 'The final. Every question that ever killed you comes back at half time. One life. The last one has no options.' },
@@ -408,7 +408,7 @@ function intercom(p, src, r) {
   if (killer && deaths) lines.push(`you died on ${killer.toLowerCase()} last time. it's coming back.`);
   if (g.slow) lines.push(`you were slow on ${g.slow.toLowerCase()} last time.`);
   if (!killer && !g.slow) lines.push(p.totals.answered ? `player ${String(p.num).padStart(3, '0')}. back again.` : `player ${String(p.num).padStart(3, '0')}. you say you know ${t}. prove it.`);
-  if (p.streak >= 3) lines.push(`${p.streak} in a row. the doors are getting heavier.`);
+  if (p.streak >= 3) lines.push(`${p.streak} in a row. the cable is getting thinner.`);
   if (r.type === 'lights') lines.push('lights out. everything that ever killed you, half the time.');
   return lines.slice(0, 2);
 }
@@ -702,7 +702,7 @@ async function api(req, res, url) {
       if (r.type === 'tug') { save('players', p.id, p); return send(res, 200, { ...out, status: 'live' }); }
       if (!correct && it.event === 'glitch') { out.free = true; out.status = r.done && i >= r.items.length - 1 ? (recordSurvive(p, r), 'survived') : 'live'; save('players', p.id, p); out.player = publicPlayer(getPlayer(p.id)); return send(res, 200, out); }
       if (!correct) {
-        Object.assign(out, recordDeath(p, r, it, b.timedOut ? 'Too slow. The door closed.' : r.type === 'ice' ? 'The ice cracked.' : 'Wrong. The floor gave way.'));
+        Object.assign(out, recordDeath(p, r, it, b.timedOut ? 'Too slow. The door slammed.' : r.type === 'ice' ? 'The ice cracked.' : 'Wrong. The door slammed shut.'));
         out.status = 'dead'; out.leftWhenDied = r.left[i - 1] ?? START_PLAYERS;
       } else if (r.done && i >= r.items.length - 1) { recordSurvive(p, r); out.status = 'survived'; }
       else { save('players', p.id, p); out.status = 'live'; }
