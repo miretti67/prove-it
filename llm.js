@@ -109,7 +109,7 @@ async function tryModels(cfg, modelList, useJson, messages, { maxTokens, tempera
     const t0 = Date.now();
     try {
       const ctrl = new AbortController();
-      const perModel = modelList.length > 1 ? Math.min(timeoutMs, Number(env.LLM_MODEL_TIMEOUT_MS || 9000)) : timeoutMs;
+      const perModel = modelList.length > 1 ? Math.min(timeoutMs, Number(env.LLM_MODEL_TIMEOUT_MS || 9000), maxTokens <= 1200 ? 5000 : 1e9) : timeoutMs;
       const timer = setTimeout(() => ctrl.abort(), perModel);
       const res = await fetch(`${cfg.base}/chat/completions`, {
         method: 'POST',

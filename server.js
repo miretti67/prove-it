@@ -349,8 +349,14 @@ async function buildRound(r, p, src) {
   const unused = load('pool', key, { qs: [] }).qs.filter((q) => !asked.has(hashq(q.q))).length;
   const hasBank = !!BANK[src.bank];
   if (!hasBank && unused < total - r.items.length) { // typed topic / notes: stream a small fast batch first
-    const first = await llmQuestions(src, r.from, src.arena === 'fandom' ? r.to : r.from, r.tier, 4, { fast: true, weak: weakTopics }).catch(() => []); // notes: first section first, so the first door lands fast
-    if (first.length) { r.via = 'llm'; add(first); }
+    // notes: first section first, so the first door lands fast
+    const job = llmQuestions(src, r.from, src.arena === 'fandom' ? r.to : r.from, r.tier, 4, { fast: true, weak: weakTopics }).catch(() => []);
+    let first = await Promise.race([job, new Promise((f) => setTimeout(() => f(null), 3200))]);
+    if (first === null && src.arena !== 'fandom') { // model is slow: open with fill-the-gap doors cut from the text itself, then keep going
+      add(clozeQuestions(src, r.from, r.from, 2)); r.via = 'text';
+    }
+    if (first === null) first = await job;
+    if (first.length) { r.via = r.via || 'llm'; add(first); }
   }
   if (r.items.length < total) {
     const { qs, via } = await pickQuestions(p, src, r.from, r.to, r.tier, total - r.items.length, { weakTopics, deadlineMs: hasBank ? 1200 : 28000 });
@@ -576,6 +582,7 @@ async function api(req, res, url) {
     const units = segmentText(text.slice(0, 400000), 'study');
     const src = { note, id: 's_' + rid(6), arena: 'study', title: String(b.title || 'My notes').slice(0, 60), kind: 'notes', emoji: '📚', color: '#249f9c', unit: 'Section', units, created: Date.now(), by: b.pid };
     save('sources', src.id, src);
+    { const g1 = ladder(src)[0]; fillPool(src, g1.from, g1.to, 'fan', 10).catch(() => {}); }
     return send(res, 200, sourceView(src, getPlayer(b.pid)));
   }
   if (parts[1] === 'source' && parts[2] === 'article' && M === 'POST') {
@@ -597,6 +604,7 @@ async function api(req, res, url) {
       if (text.split(/\s+/).length < 150) return send(res, 400, { error: 'could not find enough article text on that page' });
       src = { id: sid, arena: 'article', title, kind: 'article', emoji: '📰', color: '#f5b301', unit: 'Part', url: u.href, units: segmentText(text, 'article'), created: Date.now() };
       save('sources', sid, src);
+      { const g1 = ladder(src)[0]; fillPool(src, g1.from, g1.to, 'fan', 10).catch(() => {}); }
     }
     const v = sourceView(src, getPlayer(b.pid));
     const base = baseUrl(req);
