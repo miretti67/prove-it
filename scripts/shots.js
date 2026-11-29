@@ -42,13 +42,15 @@ for (const list of Object.values(BANK)) for (const b of list) ANS[b.q] = b.kind 
     await page.waitForSelector('#intro.hidden', { timeout: 45000 });
     let gotSurge = false;
     for (let k = 0; k < 20; k++) {
-      await page.waitForFunction(() => !document.querySelector('#answers').classList.contains('locked') || !document.querySelector('#result').classList.contains('hidden'), { timeout: 30000 });
+      await page.waitForFunction(() => !document.querySelector('#answers').classList.contains('locked') || !document.querySelector('#result').classList.contains('hidden') || !document.querySelector('#lift').classList.contains('hidden'), { timeout: 30000 });
+      if (await page.$eval('#lift', (e) => !e.classList.contains('hidden'))) break;
       const st = await state(); if (st.over) break;
       await sleep(350);
       if (k === 0 && shots.q) await shot(prefix + '-door');
-      if (k === 1 && shots.tunnel) { const sec = await page.evaluate(() => G.q.sec); await sleep(Math.max(0, sec * 1000 - 1500)); await shot(prefix + '-tunnel'); }
+      let tookTime = false;
+      if (k >= 1 && shots.tunnel && !shots.tunnelDone) { const sec = await page.evaluate(() => (G.q.event === 'glitch' ? 0 : G.q.sec)); if (sec >= 4.5) { shots.tunnelDone = true; tookTime = true; await sleep(sec * 1000 - 1700); await shot(prefix + '-tunnel'); } }
       if (st.ev && /SURGE/.test(st.ev) && !gotSurge && shots.surge) { gotSurge = true; await sleep(300); await shot(prefix + '-surge'); }
-      if (st.ev && /BLACKOUT/.test(st.ev) && shots.blackout) { await sleep(1100); await shot(prefix + '-blackout'); }
+      if (st.ev && /BLACKOUT/.test(st.ev) && shots.blackout && !tookTime) { await sleep(1100); await shot(prefix + '-blackout'); }
       const wrong = k === dieAt;
       await answerNow(wrong);
       if (wrong) { await sleep(900); await shot(prefix + '-fall'); break; }
