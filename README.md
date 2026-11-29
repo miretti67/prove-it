@@ -29,9 +29,21 @@ The game master lives on its own always-on computer and remembers you:
 - Player records, uploaded notes and the death log persist on the Sprite's filesystem.
 - A built-in question bank keeps the game moving if the model is slow.
 
-## Scenes
+## Look and scenes
 
-Floors: 1 is the corridor of doors, 2 is Thin Ice (true or false panels), 3 is Tug of War against a ghost, 4 is Lights Out (every miss comes back at half time, last question has no options). An elevator ride plays between floors. The corridor is the default scene. A second scene, the chamber (walls close in, a scanner sweeps the floor), is swappable with `SCENE=chamber` on the server or `?scene=chamber` in the URL.
+Editorial thriller: paper, ink and one red. Instrument Serif and JetBrains Mono, served from the app itself. The only character is the player silhouette.
+
+- **The Corridor**: one black door. The red gap at its edge is the clock and closes as time runs out. Right answer: the door swings open and you walk through to the next one. Wrong or slow: it slams and the hallway goes black.
+- **Thin Ice**: eight pairs of panes into the distance. Left is true, right is false. A wrong step cracks the pane in red.
+- **Tug of War**: one rope, you against a ghost of a past player drawn as a dashed outline.
+- **Lights Out**: the same hallway with the lights cut. One pool of light that shrinks with the clock.
+- **The elevator** between floors: doors shut, the shaft rushes past, the floor number rolls up.
+
+Doors come in three kinds: four choices, true or false, and typed doors where you type the answer into a chat-style box (case, spacing and one slip are forgiven). Higher tiers and higher floors get more typed doors.
+
+Motion and sound: a red fuse down the screen edge, tunnel vision in the last 2 seconds, a screen kick and afterimage on fast answers, a drone that rises, a heartbeat, an uneven tick, a split second of silence before the result.
+
+The lobby shows the game master's log: what the agent just read, built and threw away (`/api/log`).
 
 ## LLM path (Sprites OpenRouter connector)
 

@@ -3,6 +3,8 @@ const $ = (s) => document.querySelector(s);
 const $$ = (s) => [...document.querySelectorAll(s)];
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const pad = (n) => String(n).padStart(3, '0');
+const roman = (n) => (typeof ROMAN === 'function' ? ROMAN(n) : String(n));
+const KIND = { anime: 'Anime', movie: 'Film', film: 'Film', show: 'Show', tv: 'Show', book: 'Book', title: 'Title' };
 const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const api = async (p, body) => {
   const r = await fetch('/api/' + p, body ? { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) } : {});
@@ -81,14 +83,14 @@ async function boot() {
   renderTiles();
   if (!S.me) {
     show('s-title');
-    titleScene = Scenes[S.scene](document.getElementById('title-canvas'), { num: 1 + Math.floor(Math.random() * 499) }); titleScene.idle(true);
+    titleScene = Scenes.corridor(document.getElementById('title-canvas'), { num: 1 + Math.floor(Math.random() * 499) }); titleScene.idle(true);
     S.pendingPlay = qs0.get('play'); return;
   }
   await enterLobby();
   if (qs0.get('play')) openSource(qs0.get('play'));
 }
 function showEnd() {
-  show('s-end'); const sc = Scenes[S.scene || 'corridor'](document.getElementById('end-canvas'), { num: 1 + Math.floor(Math.random() * 499) }); sc.idle(true);
+  show('s-end'); const sc = Scenes.corridor(document.getElementById('end-canvas'), { num: 1 + Math.floor(Math.random() * 499) }); sc.idle(true);
   $('#end-url').textContent = location.host;
 }
 $('#btn-accept').onclick = async () => {
@@ -106,16 +108,17 @@ $('#in-name').addEventListener('keydown', (e) => e.key === 'Enter' && $('#btn-ac
 function renderMe() {
   const m = S.me;
   $('#me-badge .pn').textContent = pad(m.num); $('#me-name').textContent = m.name;
-  $('#me-rank').textContent = m.rank; $('#me-streak').textContent = `🔥 ${m.streak}`;
+  $('#me-rank').textContent = m.rank; $('#me-streak').textContent = `streak ${m.streak}`;
 }
 async function enterLobby() {
-  renderMe(); show('s-lobby'); loadDaily(); loadWall();
-  api('health').then((h) => { $('#foot').innerHTML = `The game master lives on its own computer: Fly.io Sprite <b>${esc(h.sprite || '')}</b> · remembers ${h.players} players · <a href="?end=1" style="color:inherit">end card</a>`; }).catch(() => {});
+  renderMe(); show('s-lobby'); loadDaily(); loadWall(); loadLog();
+  api('health').then((h) => { $('#foot').innerHTML = `The game master lives on its own computer: Fly.io Sprite <b>${esc(h.sprite || '')}</b>. It remembers ${h.players} players. Questions come from its own bank or the ${esc(h.llm?.connector || 'model')}. <a href="?end=1">End card</a>`; }).catch(() => {});
 }
 const HOOKS = ['naruto', 'one piece', 'attack on titan', 'harry potter', 'star wars', 'death note', 'jujutsu kaisen', 'the dark knight'];
 function renderTiles() {
   const t = S.catalog.titles || [];
-  const tile = (x) => `<button class="tile" style="--c:${x.color}" data-sid="${x.id}"><span class="e">${x.emoji}</span><b>${esc(x.title)}</b><small>${x.units} ${esc(x.unit.toLowerCase())}s</small></button>`;
+  let n = 0;
+  const tile = (x) => `<button class="row tile" data-sid="${x.id}"><span class="n">${String(++n).padStart(2, '0')}</span><span class="nm">${esc(x.title)}</span><span class="k">${KIND[x.kind] || esc(x.kind)}</span></button>`;
   $('#grid-anime').innerHTML = t.filter((x) => x.kind === 'anime').map(tile).join('');
   $('#grid-movie').innerHTML = t.filter((x) => x.kind !== 'anime').map(tile).join('');
   $$('.tile').forEach((b) => (b.onclick = () => openSource(b.dataset.sid)));
@@ -131,7 +134,7 @@ $('#f-custom').onsubmit = async (e) => {
   e.preventDefault(); const title = $('#in-custom').value.trim(); if (!title) return;
   try { const v = await api('source/custom', { title, pid: S.me.id }); openSource(v.id); } catch (er) { toast(er.message); }
 };
-$('#st-file').onchange = () => { const f = $('#st-file').files[0]; $('#st-file-l').textContent = f ? `📄 ${f.name}` : 'or upload a PDF / .txt (first 30 pages)'; if (f && !$('#st-title').value) $('#st-title').value = f.name.replace(/\.[^.]+$/, ''); };
+$('#st-file').onchange = () => { const f = $('#st-file').files[0]; $('#st-file-l').textContent = f ? `file: ${f.name}` : 'or upload a PDF or .txt (first 30 pages)'; if (f && !$('#st-title').value) $('#st-title').value = f.name.replace(/\.[^.]+$/, ''); };
 $('#st-go').onclick = async () => {
   const btn = $('#st-go'); $('#st-err').textContent = '';
   const f = $('#st-file').files[0];
@@ -160,15 +163,23 @@ async function loadDaily() {
   try {
     const d = await api('daily?pid=' + S.me.id); S.daily = d;
     $('#gd-date').textContent = new Date(d.day + 'T12:00:00Z').toLocaleDateString(undefined, { month: 'short', day: 'numeric' });
-    $('#gd-title').textContent = `${d.emoji} ${d.title}`;
+    $('#gd-title').textContent = d.title;
     if (d.mine) { $('#gd-sub').textContent = d.mine.dead ? `You fell at door ${d.mine.reached + 1} with ${d.mine.left} of 500 left. ${d.players} played.` : `You made it. ${d.mine.left} of 500 did. ${d.players} played.`; $('#gd-play').textContent = 'Share'; }
     else { $('#gd-sub').textContent = `Same ${d.n} doors for everyone today. ${d.players} played, ${d.survivors} made it.`; $('#gd-play').textContent = 'Play'; }
   } catch { $('#gd-title').textContent = 'Game Day'; }
 }
 $('#gd-play').onclick = () => { const d = S.daily; if (!d) return; if (d.mine) return share(dailyShareText(d.mine, d)); startRound({ daily: true }, { title: d.title, emoji: d.emoji }); };
 const dailyShareText = (m, d) => `Prove It · Game Day ${d.day} · ${d.title}\nPlayer ${pad(S.me.num)} ${m.dead ? `fell at door ${m.reached + 1}. ${m.left} of 500 were still standing.` : `made it through. only ${m.left} of 500 did.`}\nyou know it? prove it.`;
+async function loadLog() {
+  try {
+    const { log } = await api('log');
+    const hh = (t) => new Date(t).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', hour12: false });
+    $('#glog').innerHTML = log.length ? log.slice(0, 8).map((x) => `<li class="${/discarded|busy/.test(x.m) ? 'hot' : ''}"><span class="t">${hh(x.t)}</span><span class="m">${esc(x.m)}</span></li>`).join('') : '<li><span class="t">--:--</span><span class="m">quiet. waiting for the first player.</span></li>';
+    $('#glog-n').textContent = log.length ? `${log.length} entries` : '';
+  } catch {}
+}
 async function loadWall() {
-  try { const b = await api('board'); $('#wall').innerHTML = b.top.length ? b.top.slice(0, 8).map((p) => `<li><span class="n">${pad(p.num)}</span><span class="nm">${esc(p.name)}</span><span class="rk">${p.rank}</span><span>🔥${p.streak}</span><span>✕${p.deaths}</span></li>`).join('') : '<li>Nobody yet.</li>'; } catch {}
+  try { const b = await api('board'); $('#wall').innerHTML = b.top.length ? b.top.slice(0, 8).map((p) => `<li><span class="n">${pad(p.num)}</span><span class="nm">${esc(p.name)}</span><span class="rk">${p.rank}</span><span class="x">${p.streak} · ${p.deaths}</span></li>`).join('') : '<li>Nobody yet.</li>'; } catch {}
 }
 
 // ---------- source ----------
@@ -177,16 +188,16 @@ async function openSource(sid) {
 }
 function renderSource() {
   const v = S.src;
-  $('#src-emoji').textContent = v.emoji; $('#src-title').textContent = v.title;
+  $('#src-emoji').textContent = { fandom: 'Fandom', study: 'Study', article: 'Article' }[v.arena] || 'Floors'; $('#src-title').textContent = v.title;
   $('#tiers').innerHTML = [['casual', 'casual'], ['fan', 'fan'], ['real', 'real one']].map(([k, l]) => `<button data-t="${k}" class="${S.tier === k ? 'on' : ''}">${l}</button>`).join('');
   $$('#tiers button').forEach((b) => (b.onclick = () => { S.tier = b.dataset.t; localStorage.setItem('pi-tier', S.tier); openSource(v.id); }));
-  const note = $('#src-note'); note.textContent = v.note ? `📄 ${v.note}` : ''; note.classList.toggle('hidden', !v.note);
+  const note = $('#src-note'); note.textContent = v.note || ''; note.classList.toggle('hidden', !v.note);
   const rem = $('#src-remembers');
-  if (v.killers?.length) { rem.textContent = `last time ${v.killers.map((k) => k.toLowerCase()).join(', ')} got you. it remembers.`; rem.classList.remove('hidden'); } else rem.classList.add('hidden');
+  if (v.killers?.length) { rem.innerHTML = `<span class="who">The Game Master</span><span>Last time ${esc(v.killers.map((k) => k.toLowerCase()).join(', '))} got you. It remembers.</span>`; rem.classList.remove('hidden'); } else rem.classList.add('hidden');
   $('#ladder').innerHTML = v.games.map((g) => {
-    const st = g.locked ? '🔒' : g.survived ? '✓ CLEARED' : g.deaths ? `✕ ${g.deaths}` : 'RUN';
+    const st = g.locked ? 'Locked' : g.survived ? 'Cleared' : g.deaths ? `Fell ${g.deaths}×` : '<span class="red">Run &#8594;</span>';
     const extra = g.type === 'ice' && g.glassAt ? ` · back on panel ${g.glassAt + 1}` : '';
-    return `<div class="card gcard ${g.locked ? 'locked' : ''} ${g.survived ? 'won' : ''}" data-k="${g.k}"><div class="gk">${g.k}</div><div style="flex:1"><h4>Floor ${g.k} · ${esc(g.name)}</h4><p><span class="rg">${esc(g.label)}</span>${extra}</p><p>${esc(g.blurb)}</p></div><div class="st">${st}</div></div>`;
+    return `<div class="card gcard ${g.locked ? 'locked' : ''} ${g.survived ? 'won' : ''}" data-k="${g.k}"><div class="gk">${roman(g.k)}</div><div style="min-width:0"><h4>${esc(g.name)}</h4><p><span class="rg">${esc(g.label)}</span>${extra}</p><p>${esc(g.blurb)}</p></div><div class="st">${st}</div></div>`;
   }).join('');
   $$('#ladder .gcard').forEach((c) => (c.onclick = () => {
     const g = v.games[c.dataset.k - 1];
@@ -227,11 +238,12 @@ function liveDrain(target, ms) {
   G.drainIv = setInterval(() => { s++; const now = Math.round(start - ((start - target) * s) / steps); if (now < G.alive) { const d = G.alive - now; setLeft(now); if (Math.random() < Math.min(0.8, d / 12)) killSome(1, Math.random() < 0.3); } if (s >= steps) clearInterval(G.drainIv); }, 800);
 }
 function kick(px) { const g = $('#s-game'); g.style.setProperty('--k', px + 'px'); g.classList.remove('kick'); void g.offsetWidth; g.classList.add('kick'); }
-function setFuse(f, mode) { $('#fuse-bar').style.transform = `scaleX(${f})`; $('#fuse-spark').style.left = `${f * 100}%`; const fu = $('#fuse'); fu.classList.toggle('surge', mode === 'surge'); fu.classList.toggle('frozen', mode === 'glitch'); }
+function setFuse(f, mode) { $('#fuse-bar').style.transform = `scaleY(${f})`; const fu = $('#fuse'); fu.classList.toggle('surge', mode === 'surge'); fu.classList.toggle('frozen', mode === 'glitch'); }
 function newScene() {
   G.scene?.destroy();
-  G.sceneName = S.scene in Scenes ? S.scene : 'corridor';
-  G.scene = Scenes[S.scene in Scenes ? S.scene : 'corridor']($('#scene'), { num: S.me.num, floor: G.r?.game || 1 });
+  const t = G.r?.type;
+  G.sceneName = t === 'ice' ? 'ice' : t === 'tug' ? 'tug' : t === 'lights' ? 'lights' : 'corridor';
+  G.scene = Scenes[G.sceneName]($('#scene'), { num: S.me.num, floor: G.r?.game || 1, ghost: G.r?.ghost?.name });
 }
 
 async function startRound(opts, src) {
@@ -242,12 +254,12 @@ async function startRound(opts, src) {
   Object.assign(G, { r, opts, src, i: 0, over: false, pos: 0, next: null, score: 0, streak: 0, cleared: 0, best: null, surgeOn: false, alive: 500 });
   show('s-game'); crowdInit(); setLeft(500); $('#g-score').textContent = '0';
   $('#g-name').textContent = r.name.replace(/^Game Day · /, 'Game Day');
-  $('#g-sub').textContent = `${src.emoji || ''} ${src.title} · ${r.tier === 'real' ? 'real one' : r.tier}${r.replay ? ' · rerun' : ''}`;
-  const usesScene = !(r.type === 'ice' || r.type === 'tug');
+  $('#g-sub').textContent = `${src.title} · ${r.tier === 'real' ? 'real one' : r.tier}${r.replay ? ' · rerun' : ''}`;
+  const usesScene = true;
   $('#scene').classList.toggle('hidden', !usesScene);
   $('#bridge').classList.toggle('hidden', r.type !== 'ice');
   $('#rope').classList.toggle('hidden', r.type !== 'tug');
-  $('#stage').className = 'stage';
+  $('#stage').className = 'stage' + (r.type === 'lights' ? ' dark' : '');
   if (usesScene) newScene(); else { G.scene?.destroy(); G.scene = null; }
   if (r.type === 'ice') drawBridge(r.startPanel);
   if (r.type === 'tug') { $('#rope-ghost').textContent = (r.ghost?.name || 'ghost').toUpperCase(); $('#rope-you').textContent = `YOU · ${pad(S.me.num)}`; setRope(0); }
@@ -259,16 +271,16 @@ async function startRound(opts, src) {
     tug: 'Every right answer pulls the rope your way. The ghost never stops pulling.',
     lights: 'Everything that ever got you comes back. Half the time. One life. The last one has no options.',
   };
-  $('#intro-k').textContent = opts.daily ? 'GAME DAY' : r.game ? (r.game === 4 ? 'FLOOR 4 · FINAL' : `FLOOR ${r.game}`) : 'FREE RUN';
+  $('#intro-k').textContent = opts.daily ? 'Game Day' : r.game ? (r.game === 4 ? 'Floor iv · the last one' : `Floor ${roman(r.game)}`) : 'Free run';
   $('#intro-name').textContent = r.name.replace(/^Game Day · /, '');
   $('#intro-blurb').textContent = blurbs[r.type] + (r.type === 'ice' && r.startPanel ? ` You restart on panel ${r.startPanel + 1}.` : '');
   const line = (r.intercom || [])[0];
   const rem = $('#intro-rem');
-  if (line) { rem.textContent = line; rem.classList.remove('hidden'); } else rem.classList.add('hidden');
+  if (line) { rem.innerHTML = `<span class="who">The Game Master</span><span>${esc(line.charAt(0).toUpperCase() + line.slice(1))}</span>`; rem.classList.remove('hidden'); } else rem.classList.add('hidden');
   $('#intro').classList.remove('hidden'); $('#result').classList.add('hidden');
   const first = fetchQ(0);
   if (line) Snd.speak(line);
-  for (let c = 3; c > 0; c--) { $('#intro-count').textContent = c; Snd.heart(); buzz(40); await sleep(line ? 1000 : 800); }
+  for (let c = 3; c > 0; c--) { const ic = $('#intro-count'); ic.textContent = c; ic.style.animation = 'none'; void ic.offsetWidth; ic.style.animation = ''; Snd.heart(); buzz(40); await sleep(line ? 1000 : 800); }
   let waited = 0;
   while (!first.done && waited < 40000) { $('#intro-count').textContent = '…'; $('#intro-wait').textContent = 'The game master is building this floor…'; await sleep(200); waited += 200; }
   $('#intro-wait').textContent = ''; $('#intro').classList.add('hidden');
@@ -280,7 +292,7 @@ async function startRound(opts, src) {
 }
 function fetchQ(i) { const o = { done: false }; o.p = api(`round/${G.r.id}/q/${i}`).catch((e) => ({ error: e.message })).then((x) => { o.done = true; return x; }); return o; }
 function backToSource() { stopAll(); if (G.opts?.daily || !G.r?.sid) return enterLobby(); openSource(G.r.sid); }
-function clearTimers() { clearInterval(G.drainIv); clearInterval(G.ghostIv); G.ghostIv = null; cancelAnimationFrame(G.raf); clearTimeout(G.blackT); clearTimeout(G.tickT); document.body.classList.remove('tunnel'); $('#tunnel').style.opacity = 0; }
+function clearTimers() { document.body.classList.remove('typing'); clearInterval(G.drainIv); clearInterval(G.ghostIv); G.ghostIv = null; cancelAnimationFrame(G.raf); clearTimeout(G.blackT); clearTimeout(G.tickT); document.body.classList.remove('tunnel'); $('#tunnel').style.opacity = 0; }
 function stopAll() { clearTimers(); Snd.droneStop(); G.scene?.destroy(); G.scene = null; document.body.classList.remove('playing'); }
 $('#g-quit').onclick = () => { if (G.over) return backToSource(); if (confirm('Leave the run? Leaving counts as a fall.')) answer({ timedOut: true }); };
 
@@ -290,30 +302,36 @@ function playQuestion(q) {
   G.q = q; G.i = q.i; G.answered = false; G.next = q.i + 1 < q.n ? fetchQ(q.i + 1) : null;
   const r = G.r, ev = q.event;
   const fl = r.game || 1, unit = r.type === 'ice' ? 'PANEL' : 'DOOR';
-  $('#g-name').textContent = `FLOOR ${fl} · ${unit} ${(r.startPanel || 0) + q.i + 1}/${(r.startPanel || 0) + q.n}`;
-  $('#q-count').textContent = `${r.type === 'ice' ? 'panel' : 'door'} ${(r.startPanel || 0) + q.i + 1} / ${(r.startPanel || 0) + q.n}`;
+  const dn = (r.startPanel || 0) + q.i + 1, dt = (r.startPanel || 0) + q.n;
+  $('#g-name').textContent = r.game ? `Floor ${roman(fl)} · ${unit === 'PANEL' ? 'Panel' : 'Door'} ${dn} of ${dt}` : `${unit === 'PANEL' ? 'Panel' : 'Door'} ${dn} of ${dt}`;
+  $('#q-count').textContent = `${q.type === 'text' ? 'typed door' : q.type === 'tf' ? 'true or false' : unit === 'PANEL' ? 'panel' : 'door'} ${dn}`;
   const tp = $('#q-topic'); tp.textContent = q.returning ? '↩ this got you before' : q.topic || ''; tp.classList.toggle('ret', !!q.returning);
   const qt = $('#q-text'); qt.textContent = q.q; qt.classList.remove('blackout');
+  $('#precision').classList.remove('right', 'wrong'); document.body.classList.toggle('typing', q.type === 'text');
   const A = $('#answers'); A.className = 'answers'; A.innerHTML = '';
   $('#q-claim').classList.add('hidden'); $('#precision').classList.add('hidden');
   if (q.type === 'mcq') {
-    A.innerHTML = q.choices.map((c, j) => `<button class="ans" data-j="${j}"><span class="k">${'ABCD'[j]}</span>${esc(c)}</button>`).join('');
+    A.innerHTML = q.choices.map((c, j) => `<button class="ans" data-j="${j}"><span class="k">${'ABCD'[j]}</span><span class="t">${esc(c)}</span></button>`).join('');
     $$('#answers .ans').forEach((b) => (b.onclick = () => answer({ choice: +b.dataset.j }, b)));
   } else if (q.type === 'tf') {
-    if (q.claim != null) { $('#q-claim').innerHTML = `Answer: <b>${esc(q.claim)}</b>`; $('#q-claim').classList.remove('hidden'); }
-    A.classList.add('tf'); A.innerHTML = `<button class="ans" data-v="1">TRUE</button><button class="ans" data-v="0">FALSE</button>`;
+    if (q.claim != null) { $('#q-claim').innerHTML = `The answer is <b>${esc(q.claim)}</b>. True or false?`; $('#q-claim').classList.remove('hidden'); }
+    A.classList.add('tf'); A.innerHTML = `<button class="ans" data-v="1">True</button><button class="ans" data-v="0">False</button>`;
     $$('#answers .ans').forEach((b) => (b.onclick = () => answer({ tf: b.dataset.v === '1' }, b)));
     markStep((r.startPanel || 0) + q.i);
-  } else { $('#precision').classList.remove('hidden'); $('#in-precision').value = ''; setTimeout(() => $('#in-precision').focus(), 50); }
+  } else {
+    const lines = ['No options this time. <em>Type it.</em>', 'No doors to guess. <em>Name it.</em>', 'Type it. Spelling slips are <em>forgiven</em>.', 'You say you know it. <em>Spell it.</em>'];
+    $('#gm-type').innerHTML = lines[q.i % lines.length];
+    $('#precision').classList.remove('hidden'); $('#in-precision').value = ''; setTimeout(() => $('#in-precision').focus(), 50);
+  }
   // events
   const tag = $('#event-tag'); tag.className = 'event-tag hidden';
   const wasSurge = G.surgeOn; G.surgeOn = ev === 'surge';
   $('#stage').classList.toggle('surge', G.surgeOn);
   G.scene?.setMode({ surge: G.surgeOn, glitch: ev === 'glitch' });
-  G.scene?.question({ event: ev });
-  if (ev === 'surge') { tag.textContent = 'SURGE · 2× · HALF TIME'; tag.className = 'event-tag'; if (!wasSurge) { Snd.surge(); intercom('surge. double points. half the time.'); buzz([20, 30, 20]); } }
-  if (ev === 'blackout') { tag.textContent = 'BLACKOUT'; tag.className = 'event-tag blackout'; G.blackT = setTimeout(() => qt.classList.add('blackout'), 1000); intercom('blackout. one second. remember it.', { ms: 1800 }); }
-  if (ev === 'glitch') { tag.textContent = 'GLITCH · FREE DOOR'; tag.className = 'event-tag glitch'; intercom('...glitch. the dark froze. this door is free.'); }
+  G.scene?.question({ event: ev, i: (r.startPanel || 0) + q.i });
+  if (ev === 'surge') { tag.textContent = 'Surge · double points · half the time'; tag.className = 'event-tag'; if (!wasSurge) { Snd.surge(); intercom('surge. double points. half the time.'); buzz([20, 30, 20]); } }
+  if (ev === 'blackout') { tag.textContent = 'Blackout · one second'; tag.className = 'event-tag blackout'; G.blackT = setTimeout(() => qt.classList.add('blackout'), 1000); intercom('blackout. one second. remember it.', { ms: 1800 }); }
+  if (ev === 'glitch') { tag.textContent = 'Glitch · this door is free'; tag.className = 'event-tag glitch'; intercom('...glitch. the dark froze. this door is free.'); }
   // clock: uneven, sometimes speeds up halfway, freezes on a glitch
   const ms = q.sec * 1000; G.ms = ms; G.t0 = performance.now(); G.elapsed = 0; let lastT = G.t0; let sped = false;
   setLeft(Math.min(G.alive, q.left)); liveDrain(Math.round(q.left - (q.left - (q.leftNext ?? q.left)) * 0.7), ms);
@@ -325,7 +343,7 @@ function playQuestion(q) {
     if (q.speedup && !sped && G.elapsed > ms * 0.5) { sped = true; intercom('faster.', { ms: 900 }); }
     if (!frozen) G.elapsed += dt * rate;
     const rem = ms - G.elapsed, f = Math.max(0, rem / ms);
-    setFuse(frozen ? 1 : f, ev);
+    setFuse(frozen ? 1 : f, ev); { const cn = $('#clock-n'); const v = (frozen ? ms : Math.max(0, rem)) / 1000; cn.textContent = v.toFixed(1); }
     G.scene?.setFrac(frozen ? 1 : f);
     Snd.droneSet(frozen ? 1 : f);
     // tunnel vision in the last 2s
@@ -341,11 +359,11 @@ function playQuestion(q) {
   if (r.type === 'tug' && !G.ghostIv) startGhost();
 }
 // thin ice (true/false panels)
-function drawBridge(startPanel = 0) { $('#bridge').innerHTML = Array.from({ length: 8 }, (_, i) => `<div class="step ${i < startPanel ? 'done' : ''}" data-s="${i}"><div class="pane ${i < startPanel ? 'solid' : ''}"></div><div class="pane"></div></div>`).join(''); }
-function markStep(i) { $$('#bridge .step').forEach((s) => s.classList.toggle('cur', +s.dataset.s === i)); }
-function stepResult(i, leftSide, ok) { const s = $(`#bridge .step[data-s="${i}"]`); if (!s) return; s.children[leftSide ? 0 : 1].classList.add(ok ? 'solid' : 'broken'); if (ok) s.classList.add('done'); }
+function drawBridge(startPanel = 0) { G.scene?.bridge?.(startPanel); $('#bridge').innerHTML = Array.from({ length: 8 }, (_, i) => `<div class="step ${i < startPanel ? 'done' : ''}" data-s="${i}"><div class="pane ${i < startPanel ? 'solid' : ''}"></div><div class="pane"></div></div>`).join(''); }
+function markStep(i) { G.scene?.mark?.(i); $$('#bridge .step').forEach((s) => s.classList.toggle('cur', +s.dataset.s === i)); }
+function stepResult(i, leftSide, ok) { G.scene?.step?.(i, leftSide, ok); const s = $(`#bridge .step[data-s="${i}"]`); if (!s) return; s.children[leftSide ? 0 : 1].classList.add(ok ? 'solid' : 'broken'); if (ok) s.classList.add('done'); }
 // tug of war
-function setRope(pos) { G.pos = Math.max(-6, Math.min(6, pos)); $('#rope-flag').style.left = `${50 - (G.pos / 6) * 42}%`; }
+function setRope(pos) { G.pos = Math.max(-6, Math.min(6, pos)); G.scene?.rope?.(G.pos); $('#rope-flag').style.left = `${50 - (G.pos / 6) * 42}%`; }
 function startGhost() { const pull = G.r.ghost?.pullMs || 2700; G.ghostIv = setInterval(() => { if (G.over) return; setRope(G.pos - 1); buzz(15); if (G.pos <= -6) tugEnd(false); }, pull); }
 async function tugEnd(won) {
   if (G.over) return; G.over = true; clearTimers(); Snd.droneStop();
@@ -368,7 +386,8 @@ async function answer(a, btn) {
   if (res.player) S.me = res.player;
   await sleep(200); // a split second of total silence before the result
   if (q.type === 'mcq') $$('#answers .ans').forEach((b) => { const j = +b.dataset.j; if (j === res.answer) b.classList.add('right'); else if (b === btn) b.classList.add('wrong'); });
-  if (q.type === 'tf') { if (btn) btn.classList.add(res.correct ? 'right' : 'wrong'); stepResult((r.startPanel || 0) + q.i, a.tf !== false, res.correct); }
+  if (q.type === 'text') $('#precision').classList.add(res.correct ? 'right' : 'wrong');
+  if (q.type === 'tf') { if (btn) btn.classList.add(res.correct ? 'right' : 'wrong'); if (r.type === 'ice') stepResult((r.startPanel || 0) + q.i, a.tf !== false, res.correct); }
   const fast = Math.max(0, 1 - ms / (q.sec * 1000));
   if (res.correct) {
     G.streak++; G.cleared++; if (!G.best || ms < G.best) G.best = ms;
@@ -410,13 +429,13 @@ const FLOOR_NAMES = { 2: 'Thin Ice', 3: 'Tug of War', 4: 'Lights Out' };
 async function elevatorTo(next) {
   stopAll();
   const o = $('#lift'); o.classList.remove('hidden');
-  $('#lift-k').textContent = 'FLOOR CLEARED · ELEVATOR'; $('#lift-floor').textContent = `FLOOR ${next - 1}`; $('#lift-sub').textContent = `${G.score} pts · streak ${S.me.streak}`;
+  $('#lift-k').textContent = `Floor ${roman(next - 1)} cleared · going up`; $('#lift-floor').textContent = roman(next - 1); $('#lift-sub').textContent = `${G.score} points. ${G.alive} still standing.`;
   const sc = Scenes.elevator($('#lift-canvas'), { num: S.me.num, floor: next - 1 });
   intercom('floor cleared. get in.', { ms: 1200 });
   await sleep(450);
   sc.right(0.8);
   Snd.tone(180, 1.1, 'sawtooth', 0.05, 0, 720); Snd.noise(1.0, 0.12, 300, 2500);
-  await sleep(700); $('#lift-floor').textContent = `FLOOR ${next}`; $('#lift-sub').textContent = FLOOR_NAMES[next] || ''; Snd.tone(1318, 0.5, 'sine', 0.12); buzz(30);
+  await sleep(700); const lf = $('#lift-floor'); lf.textContent = roman(next); lf.classList.remove('roll'); void lf.offsetWidth; lf.classList.add('roll'); $('#lift-k').textContent = `Floor ${roman(next)}`; $('#lift-sub').textContent = FLOOR_NAMES[next] || ''; Snd.tone(1318, 0.5, 'sine', 0.12); buzz(30);
   await sleep(1100);
   sc.destroy(); o.classList.add('hidden');
   startRound({ sid: G.r.sid, game: next, tier: G.r.tier }, G.src);
@@ -426,15 +445,15 @@ function showResult(res) {
   if (res.player) S.me = res.player;
   const r = G.r, dead = res.status === 'dead';
   const o = $('#result'); o.className = 'overlay ' + (dead ? 'dead' : 'won');
-  $('#res-k').textContent = `PLAYER ${pad(S.me.num)} · ${S.me.name}`;
-  $('#res-title').textContent = dead ? (r.type === 'ice' ? 'THE ICE CRACKED' : G.sceneName === 'elevator' ? 'THE CABLE SNAPPED' : 'THE DOOR SLAMMED') : r.game === 4 ? 'YOU PROVED IT' : 'FLOOR CLEARED';
+  $('#res-k').textContent = `No. ${pad(S.me.num)} · ${S.me.name} · ${r.game ? 'Floor ' + roman(r.game) : 'Free run'}`;
+  $('#res-title').textContent = dead ? (r.type === 'ice' ? 'The ice cracked' : r.type === 'tug' ? 'The rope slipped' : 'The door slammed') : r.game === 4 ? 'You proved it' : 'Floor cleared';
   $('#res-reason').textContent = dead ? res.reason || 'Out.' : r.game && r.game < 4 ? 'The next game is open.' : 'Every floor, cleared.';
   const ans = $('#res-ans');
   if (dead && (res.answerText || res.killer)) { ans.innerHTML = `${res.killer ? `<p>what got you: <b class="killer">${esc(res.killer)}</b></p>` : ''}${res.answerText ? `<p>the answer was <b>${esc(res.answerText)}</b></p>` : ''}${res.why ? `<p class="sub">${esc(res.why)}</p>` : ''}`; ans.classList.remove('hidden'); } else ans.classList.add('hidden');
   const left = dead ? res.leftWhenDied ?? G.alive : res.left ?? G.alive;
   $('#res-left').textContent = dead ? `${left} of 500 were still standing when you fell. it will remember this.` : `only ${left} of 500 made it through.`;
-  $('#res-grid').innerHTML = `<div><small>players left</small>${left}</div><div><small>score</small>${G.score}</div><div><small>doors</small>${G.cleared}</div><div><small>fastest</small>${G.best ? (G.best / 1000).toFixed(1) + 's' : '-'}</div><div><small>rank</small>${S.me.rank}</div><div><small>streak</small>🔥 ${S.me.streak}</div>`;
-  $('#res-again').textContent = dead ? (r.type === 'ice' ? 'Back on the ice' : 'Run it back. It will be harder.') : r.game && r.game < 4 ? 'Next game ›' : 'Run it again';
+  $('#res-grid').innerHTML = `<div><small>players left</small>${left}</div><div><small>score</small>${G.score}</div><div><small>doors</small>${G.cleared}</div><div><small>fastest</small>${G.best ? (G.best / 1000).toFixed(1) + 's' : '-'}</div><div><small>rank</small>${S.me.rank}</div><div><small>streak</small>${S.me.streak}</div>`;
+  $('#res-again').textContent = dead ? (r.type === 'ice' ? 'Back on the ice' : 'Run it back. It will be harder.') : r.game && r.game < 4 ? 'Next floor' : 'Run it again';
   $('#res-again').classList.toggle('hidden', !!G.opts.daily);
   $('#res-again').onclick = () => {
     if (!dead && r.game && r.game < 4) return startRound({ sid: r.sid || G.opts.sid, game: r.game + 1, tier: r.tier }, G.src);

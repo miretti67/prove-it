@@ -1,308 +1,194 @@
-// Swappable game scenes drawn on a canvas. Same interface for both:
-//   scene.setFrac(f)  0..1 time left        scene.question({event})  new question / new door
-//   scene.right(fast) fast 0..1              scene.wrong() -> Promise (door slam / floor gives way)
-//   scene.setMode({surge, glitch})           scene.idle(bool) attract mode for the title screen
-// Scenes: elevator (default), corridor, chamber.
-(function () {
-  const TAU = Math.PI * 2;
-  function base(canvas, opts) {
-    const ctx = canvas.getContext('2d');
-    const st = { W: 0, H: 0, dpr: 1, frac: 1, speed: 1, boost: 0, z: 0, t: 0, surge: false, glitch: false, idle: false, num: opts.num || 0, fall: 0, falling: false, crack: 0, kick: 0, trail: [] };
-    function resize() {
-      const r = canvas.getBoundingClientRect(); st.dpr = Math.min(2, window.devicePixelRatio || 1);
-      st.W = Math.max(10, r.width); st.H = Math.max(10, r.height);
-      canvas.width = st.W * st.dpr; canvas.height = st.H * st.dpr; ctx.setTransform(st.dpr, 0, 0, st.dpr, 0, 0);
-    }
-    resize(); const ro = new ResizeObserver(resize); ro.observe(canvas);
-    return { ctx, st, ro };
-  }
-  // the runner: a silhouette seen from behind with the player number on its back
-  function drawRunner(ctx, x, y, h, phase, num, alpha = 1, freeze = false, surge = false) {
-    ctx.save(); ctx.globalAlpha = alpha; ctx.translate(x, y);
-    const s = h / 100; ctx.scale(s, s);
-    const sw = freeze ? 0 : Math.sin(phase), bob = freeze ? 0 : Math.abs(Math.cos(phase)) * 3;
-    ctx.translate(0, -bob);
-    const body = '#07090b', rim = surge ? 'rgba(255,200,80,.9)' : 'rgba(150,220,255,.55)';
-    ctx.lineCap = 'round'; ctx.lineJoin = 'round';
-    const limb = (x1, y1, x2, y2, x3, y3, w) => { ctx.lineWidth = w; ctx.strokeStyle = rim; ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.lineTo(x3, y3); ctx.stroke(); ctx.lineWidth = w - 3; ctx.strokeStyle = body; ctx.stroke(); };
-    // legs (back view: alternating lift)
-    limb(-8, -42, -10 + sw * 4, -22 - Math.max(0, sw) * 8, -10 + sw * 2, -2 - Math.max(0, sw) * 10, 13);
-    limb(8, -42, 10 - sw * 4, -22 - Math.max(0, -sw) * 8, 10 - sw * 2, -2 - Math.max(0, -sw) * 10, 13);
-    // arms
-    limb(-17, -78, -24 - sw * 3, -60 + sw * 8, -20 - sw * 2, -46 + sw * 10, 10);
-    limb(17, -78, 24 + sw * 3, -60 - sw * 8, 20 + sw * 2, -46 - sw * 10, 10);
-    // torso
-    ctx.fillStyle = body; ctx.strokeStyle = rim; ctx.lineWidth = 2.5;
-    ctx.beginPath(); ctx.roundRect(-19, -84, 38, 46, 12); ctx.fill(); ctx.stroke();
-    // head
-    ctx.beginPath(); ctx.arc(0, -96, 11, 0, TAU); ctx.fill(); ctx.stroke();
-    // number on the back
-    ctx.fillStyle = surge ? '#ffd166' : '#e9eef2'; ctx.font = '800 15px "JetBrains Mono", monospace'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-    ctx.fillText(String(num).padStart(3, '0'), 0, -63);
-    ctx.restore();
-  }
+// Prove It scenes, direction C: paper, ink, one red. Every scene shares one interface:
+//   scene.setFrac(f)  0..1 time left        scene.question({event, i})  new question / new door
+//   scene.right(fast) fast 0..1              scene.wrong() -> Promise (door slams / ice breaks)
+//   scene.setMode({surge, glitch})           scene.idle(bool) attract mode
+// thin ice adds bridge(start) mark(i) step(i, left, ok); tug adds rope(pos)
+const C = { paper: '#f1eee7', ink: '#0d0d0c', red: '#e2321b', mute: '#8b877e', shade: '#e3dfd5' };
+const FIG = new Path2D('M5 15 Q15 11 25 15 L27 40 L23.5 40.5 L22 27 L21.5 70 L16.5 70 L15 42 L13.5 70 L8.5 70 L8 27 L6.5 40.5 L3 40 Z');
+const ROMAN = (n) => { let s = '', x = Math.max(1, n | 0); for (const [v, r] of [[10, 'x'], [9, 'ix'], [5, 'v'], [4, 'iv'], [1, 'i']]) while (x >= v) { s += r; x -= v; } return s; };
+const ease = (t) => 1 - Math.pow(1 - Math.max(0, Math.min(1, t)), 3);
+const SERIF = 'IS, "Instrument Serif", Georgia, serif', MONO = 'JB, "JetBrains Mono", monospace';
+function figure(c, x, y, h, col, { alpha = 1, lean = 0, hollow = false } = {}) {
+  const s = h / 70; c.save(); c.globalAlpha *= alpha; c.translate(x, y); c.rotate(lean); c.scale(s, s); c.translate(-15, -70);
+  c.beginPath(); c.ellipse(15, 6.5, 5, 6, 0, 0, 7);
+  if (hollow) { c.strokeStyle = col; c.lineWidth = 1.4 / s; c.setLineDash([3 / s, 2.5 / s]); c.stroke(FIG); c.stroke(); }
+  else { c.fillStyle = col; c.fill(FIG); c.fill(); }
+  c.restore();
+}
+function base(cv, draw) {
+  const c = cv.getContext('2d'); let W = 0, H = 0, raf, last = performance.now();
+  const st = { frac: 1, surge: false, glitch: false, idle: false, kick: 0, t0: performance.now() };
+  const fit = () => { const r = cv.getBoundingClientRect(), d = Math.min(2, window.devicePixelRatio || 1); W = r.width; H = r.height; cv.width = Math.max(1, Math.round(W * d)); cv.height = Math.max(1, Math.round(H * d)); c.setTransform(d, 0, 0, d, 0, 0); };
+  const ro = new ResizeObserver(fit); ro.observe(cv); fit();
+  const loop = (now) => {
+    const dt = Math.min(0.05, (now - last) / 1000); last = now;
+    if (W > 0) { c.save(); if (st.kick > 0.3) { c.translate((Math.random() - 0.5) * st.kick, (Math.random() - 0.5) * st.kick * 0.5); st.kick *= Math.pow(0.004, dt); } draw(c, W, H, dt, now, st); c.restore(); }
+    raf = requestAnimationFrame(loop);
+  };
+  raf = requestAnimationFrame(loop);
+  return { st, c, ctl: { setFrac(f) { st.frac = f; }, setMode(m) { Object.assign(st, m); }, idle(b) { st.idle = b; }, destroy() { cancelAnimationFrame(raf); ro.disconnect(); } } };
+}
+const Scenes = {};
 
-  function corridor(canvas, opts = {}) {
-    const { ctx, st, ro } = base(canvas, opts);
-    const N = 14; // light ribs
-    const door = { d: 6, open: 0, target: 0, slam: 0 };
-    let raf, last = performance.now(), wrongResolve = null;
-    function proj(d) { // depth -> scale; d=0 at camera plane
-      return 1 / (0.35 + d * 0.42);
+// THE CORRIDOR (and LIGHTS OUT, the same hallway with the lights cut): one black door, a red gap that closes as time runs out
+Scenes.corridor = (cv, o = {}) => {
+  const dark = !!o.dark, bg = dark ? C.ink : C.paper, fg = dark ? C.paper : C.ink;
+  const D = { open: 0, target: 0, zoom: 1, walk: 0, walking: false, n: o.door || 1, slamT: 0, ghosts: [], ev: null };
+  const { st, ctl } = base(cv, (c, W, H, dt, now, st) => {
+    const t = (now - st.t0) / 1000;
+    D.open += (D.target - D.open) * Math.min(1, dt * 9);
+    if (D.zoom < 1) D.zoom = Math.min(1, D.zoom + dt * 2.6);
+    if (D.walking) D.walk = Math.min(1, D.walk + dt * 1.9);
+    const frac = st.idle ? 0.55 + 0.4 * Math.sin(t * 1.1) : st.frac;
+    c.fillStyle = bg; c.fillRect(-30, -30, W + 60, H + 60);
+    const hy = Math.round(H * 0.9), dh = Math.min(H * 0.74, W * 0.95), dw = dh * 0.47, cx = W * 0.56;
+    const z = ease(D.zoom), sc = 0.2 + 0.8 * z, ddw = dw * sc, ddh = dh * sc, ddx = cx - ddw / 2, ddy = hy - ddh;
+    if (dark) { // one pool of light that shrinks with the clock
+      const r = Math.max(30, W * (0.18 + 0.6 * frac)); const g = c.createRadialGradient(cx - dw * 0.4, hy - dh * 0.25, 4, cx - dw * 0.4, hy - dh * 0.25, r);
+      g.addColorStop(0, 'rgba(241,238,231,.20)'); g.addColorStop(0.6, 'rgba(241,238,231,.06)'); g.addColorStop(1, 'rgba(241,238,231,0)'); c.fillStyle = g; c.fillRect(0, 0, W, H);
     }
-    function frame(now) {
-      const dt = Math.min(0.05, (now - last) / 1000); last = now; st.t += dt;
-      const moving = !st.falling;
-      const sp = (st.idle ? 1.1 : st.speed) + st.boost;
-      st.boost *= Math.pow(0.25, dt);
-      if (moving && !st.glitch) st.z += dt * sp * 1.6;
-      // door approaches until it is 2.4 ahead, unless it is open and we run through it
-      if (door.open > 0.95) door.d -= dt * sp * 4; else door.d = Math.max(3.4, door.d - dt * sp * 3);
-      if (door.d < 0.2) { door.d = 9; door.open = 0; door.target = 0; }
-      door.open += (door.target - door.open) * Math.min(1, dt * (door.target ? 14 : 30));
-      st.kick *= Math.pow(0.02, dt);
-      draw();
-      raf = requestAnimationFrame(frame);
+    c.fillStyle = st.surge ? C.red : fg; c.fillRect(-30, hy, W + 60, 1);
+    c.fillStyle = st.surge ? C.red : fg; c.font = `italic ${Math.max(12, Math.round(28 * sc))}px ${SERIF}`; c.textAlign = 'center'; c.fillText(ROMAN(D.n), cx, ddy - 10 * sc);
+    if (D.open > 0.01) { // the room beyond: the next door, small, already waiting
+      c.fillStyle = dark ? '#1c1b19' : C.shade; c.fillRect(ddx, ddy, ddw, ddh);
+      const nw = ddw * 0.2, nh = ddh * 0.2; c.fillStyle = dark ? 'rgba(241,238,231,.85)' : C.ink; c.fillRect(cx - nw / 2, hy - nh, nw, nh); c.fillStyle = C.red; c.fillRect(cx + nw / 2, hy - nh, Math.max(1, nw * 0.13), nh);
     }
-    function draw() {
-      const { W, H } = st; const vx = W / 2, vy = H * 0.42;
-      ctx.save();
-      if (st.kick > 0.5) ctx.translate(0, -st.kick);
-      ctx.fillStyle = '#020304'; ctx.fillRect(0, -20, W, H + 40);
-      const lit = st.idle ? 1 : st.frac;
-      const gold = st.surge;
-      // walls / floor / ceiling: draw rib bands from far to near
-      for (let k = N; k >= 0; k--) {
-        const d0 = k + 1 - (st.z % 1), d1 = d0 + 1;
-        const s0 = proj(d0), s1 = proj(d1);
-        const hw0 = W * 0.62 * s0, hh0 = H * 0.55 * s0, hw1 = W * 0.62 * s1, hh1 = H * 0.55 * s1;
-        // ribs near the camera go dark first: the darkness behind you is the clock
-        const order = 1 - k / N; // near = 1
-        const on = st.glitch ? 1 : order <= lit * 1.05 + 0.02 ? 1 : 0;
-        const fog = Math.max(0, 1 - d0 / (N + 1));
-        const L = on * (0.25 + 0.75 * fog);
-        const wall = gold ? [80, 60, 16] : [30, 42, 54];
-        const c = (m) => `rgb(${(wall[0] * L * m) | 0},${(wall[1] * L * m) | 0},${(wall[2] * L * m) | 0})`;
-        // floor
-        ctx.fillStyle = c(1.3); ctx.beginPath(); ctx.moveTo(vx - hw0, vy + hh0); ctx.lineTo(vx + hw0, vy + hh0); ctx.lineTo(vx + hw1, vy + hh1); ctx.lineTo(vx - hw1, vy + hh1); ctx.fill();
-        // ceiling
-        ctx.fillStyle = c(0.7); ctx.beginPath(); ctx.moveTo(vx - hw0, vy - hh0); ctx.lineTo(vx + hw0, vy - hh0); ctx.lineTo(vx + hw1, vy - hh1); ctx.lineTo(vx - hw1, vy - hh1); ctx.fill();
-        // walls
-        ctx.fillStyle = c(1); ctx.beginPath(); ctx.moveTo(vx - hw0, vy - hh0); ctx.lineTo(vx - hw1, vy - hh1); ctx.lineTo(vx - hw1, vy + hh1); ctx.lineTo(vx - hw0, vy + hh0); ctx.fill();
-        ctx.beginPath(); ctx.moveTo(vx + hw0, vy - hh0); ctx.lineTo(vx + hw1, vy - hh1); ctx.lineTo(vx + hw1, vy + hh1); ctx.lineTo(vx + hw0, vy + hh0); ctx.fill();
-        // rib frame
-        ctx.strokeStyle = on ? (gold ? `rgba(255,200,90,${0.35 * fog})` : `rgba(140,200,230,${0.22 * fog})`) : 'rgba(30,30,30,.4)';
-        ctx.lineWidth = Math.max(1, 3 * s0); ctx.strokeRect(vx - hw0, vy - hh0, hw0 * 2, hh0 * 2);
-        // ceiling light
-        if (on) {
-          const lw = hw0 * 0.35, ly = vy - hh0 * 0.96;
-          ctx.fillStyle = gold ? `rgba(255,214,120,${0.9 * fog})` : `rgba(220,240,255,${0.85 * fog})`;
-          ctx.shadowColor = gold ? '#ffcc55' : '#bfe6ff'; ctx.shadowBlur = 18 * s0;
-          ctx.fillRect(vx - lw / 2, ly, lw, Math.max(1.5, 5 * s0)); ctx.shadowBlur = 0;
-        }
-      }
-      // the closing door ahead
-      const ds = proj(door.d); const dw = W * 0.62 * ds, dh = H * 0.55 * ds;
-      if (door.d < 9) {
-        const gap = door.open;
-        const pw = dw * (1 - gap);
-        ctx.fillStyle = gold ? '#3a2a08' : '#0d1318';
-        ctx.fillRect(vx - dw, vy - dh, pw, dh * 2); ctx.fillRect(vx + dw - pw, vy - dh, pw, dh * 2);
-        ctx.strokeStyle = gold ? 'rgba(255,200,90,.7)' : 'rgba(160,210,240,.5)'; ctx.lineWidth = Math.max(1, 2 * ds);
-        ctx.strokeRect(vx - dw, vy - dh, pw, dh * 2); ctx.strokeRect(vx + dw - pw, vy - dh, pw, dh * 2);
-        // light leaking through the gap
-        const gw = Math.max(0, dw * 2 - pw * 2);
-        if (gw > 1) { const g = ctx.createLinearGradient(vx - gw / 2, 0, vx + gw / 2, 0); g.addColorStop(0, 'rgba(255,255,255,0)'); g.addColorStop(0.5, gold ? 'rgba(255,220,140,.5)' : 'rgba(220,240,255,.35)'); g.addColorStop(1, 'rgba(255,255,255,0)'); ctx.fillStyle = g; ctx.fillRect(vx - gw / 2, vy - dh, gw, dh * 2); }
-        if (door.slam > 0) { ctx.fillStyle = `rgba(255,80,60,${door.slam * 0.4})`; ctx.fillRect(vx - dw, vy - dh, dw * 2, dh * 2); door.slam *= 0.92; }
-      }
-      // speed lines
-      const sp = st.speed + st.boost;
-      if (sp > 1.5 || gold) {
-        ctx.strokeStyle = gold ? 'rgba(255,210,120,.35)' : 'rgba(200,230,255,.18)'; ctx.lineWidth = 1.5;
-        for (let i = 0; i < 18; i++) { const a = (i / 18) * TAU + st.t * 0.3; const r0 = 40 + ((st.t * 400 + i * 97) % 220); ctx.beginPath(); ctx.moveTo(vx + Math.cos(a) * r0, vy + Math.sin(a) * r0 * 0.6); ctx.lineTo(vx + Math.cos(a) * (r0 + 40), vy + Math.sin(a) * (r0 + 40) * 0.6); ctx.stroke(); }
-      }
-      // floor crack + fall
-      const rx = vx, ry = H * 0.97 + st.fall * H * 0.5, rh = H * 0.5 * (1 - st.fall * 0.6);
-      if (st.crack > 0) {
-        ctx.strokeStyle = `rgba(255,255,255,${0.8})`; ctx.lineWidth = 2;
-        const R = st.crack * W * 0.45;
-        for (let i = 0; i < 9; i++) { const a = Math.PI + (i / 8) * Math.PI; let x = rx, y = H * 0.95; ctx.beginPath(); ctx.moveTo(x, y); for (let j = 1; j <= 4; j++) { x = rx + Math.cos(a + Math.sin(i * 7 + j) * 0.3) * R * j / 4; y = H * 0.95 + Math.sin(a) * R * 0.35 * j / 4; ctx.lineTo(x, y); } ctx.stroke(); }
-        if (st.falling) { ctx.fillStyle = `rgba(0,0,0,${Math.min(1, st.fall * 1.4)})`; ctx.beginPath(); ctx.ellipse(rx, H * 0.95, R * 0.6, R * 0.16, 0, 0, TAU); ctx.fill(); }
-      }
-      // afterimage trail when fast
-      const phase = st.z * 7;
-      if (st.boost > 0.4) for (let i = 3; i >= 1; i--) drawRunner(ctx, rx, ry + i * 7 * st.boost, rh * (1 + i * 0.05), phase - i * 0.5, st.num, 0.12 * st.boost, false, gold);
-      if (st.fall < 1) drawRunner(ctx, rx, ry, rh, phase, st.num, 1 - st.fall, st.glitch || st.falling, gold);
-      // darkness creeping in from behind (global dim + vignette)
-      const dark = st.idle ? 0.15 : (1 - lit) * 0.6;
-      const vg = ctx.createRadialGradient(vx, vy, H * 0.1, vx, vy, H * 0.95);
-      vg.addColorStop(0, `rgba(0,0,0,${dark * 0.4})`); vg.addColorStop(1, `rgba(0,0,0,${0.55 + dark * 0.45})`);
-      ctx.fillStyle = vg; ctx.fillRect(0, 0, W, H);
-      if (gold) { ctx.fillStyle = 'rgba(255,190,60,.08)'; ctx.fillRect(0, 0, W, H); }
-      ctx.restore();
-      if (st.glitch && Math.random() < 0.25) { // glitch slices
-        const y = Math.random() * H, h = 4 + Math.random() * 18, dx = (Math.random() - 0.5) * 30;
-        ctx.drawImage(canvas, 0, y * st.dpr, W * st.dpr, h * st.dpr, dx, y, W, h);
-        ctx.fillStyle = 'rgba(80,255,220,.12)'; ctx.fillRect(0, y, W, h);
-      }
+    const leafW = ddw * Math.cos(D.open * 1.35), sk = D.open * ddh * 0.05;
+    c.beginPath(); c.moveTo(ddx, ddy); c.lineTo(ddx + leafW, ddy - sk); c.lineTo(ddx + leafW, hy + sk * 0.2); c.lineTo(ddx, hy); c.closePath();
+    c.fillStyle = C.ink; c.fill(); if (dark) { c.strokeStyle = C.paper; c.lineWidth = 1.2; c.stroke(); c.strokeRect(ddx, ddy, ddw, ddh); }
+    if (D.open < 0.05) { // the gap is the clock
+      const slam = D.slamT ? Math.min(1, (now - D.slamT) / 90) : 0;
+      const gw = ddw * 0.14 * frac * (1 - slam); c.fillStyle = C.red; c.fillRect(ddx + ddw, ddy, gw, ddh);
+      if (dark && gw > 0.5) { const g = c.createLinearGradient(ddx + ddw, 0, ddx + ddw + 60, 0); g.addColorStop(0, 'rgba(226,50,27,.25)'); g.addColorStop(1, 'rgba(226,50,27,0)'); c.fillStyle = g; c.fillRect(ddx + ddw, ddy, 60, ddh); }
     }
-    raf = requestAnimationFrame(frame);
-    return {
-      name: 'corridor',
-      setFrac(f) { st.frac = f; },
-      setMode(m) { Object.assign(st, m); },
-      idle(b) { st.idle = b; },
-      question() { st.fall = 0; st.falling = false; st.crack = 0; door.target = 0; if (door.d < 3.5 && door.open > 0.5) door.d = 9; },
-      right(fast = 0.5) { door.target = 1; st.boost = 1 + fast * 1.8; st.speed = Math.min(2.2, st.speed + 0.12); st.kick = 6 + fast * 14; },
-      wrong() {
-        return new Promise((res) => {
-          door.target = 0; door.open = 0; door.slam = 1; st.boost = 0;
-          const t0 = performance.now();
-          const step = () => { const e = (performance.now() - t0) / 1000; st.crack = Math.min(1, e * 2.2); if (e > 0.45) { st.falling = true; st.fall = Math.min(1, (e - 0.45) * 1.6); } if (e < 1.2) requestAnimationFrame(step); else res(); };
-          step();
-        });
-      },
-      destroy() { cancelAnimationFrame(raf); ro.disconnect(); },
-    };
-  }
+    if (D.open < 0.35) { c.fillStyle = C.paper; c.beginPath(); c.arc(ddx + leafW - ddw * 0.12, ddy + ddh * 0.53, Math.max(1.8, ddw * 0.028), 0, 7); c.fill(); }
+    if (st.glitch) { for (let k = 0; k < 5; k++) { const y = ddy + Math.random() * ddh, h = 1 + Math.random() * 5; c.fillStyle = k % 2 ? C.red : bg; c.fillRect(ddx - 6 + Math.random() * 12, y, ddw, h); } }
+    // the runner, the only person in this game
+    const rh = dh * 0.34, w = ease(D.walk);
+    let rx = cx - dw * 0.5 - dw * 0.42, ry = hy, rs = rh;
+    if (D.walking) { rx = rx + (cx - rx) * w; rs = rh * (1 - 0.55 * w); }
+    if (D.zoom < 1 && !D.walking) { rx = cx - dw * 0.5 - dw * 0.42 - (1 - z) * 30; }
+    const fall = D.slamT ? Math.max(0, (now - D.slamT - 260) / 600) : 0;
+    D.ghosts = D.ghosts.filter((g) => (g.a -= dt * 2.2) > 0);
+    D.ghosts.forEach((g) => figure(c, rx + g.x, ry, rs, st.surge ? C.red : fg, { alpha: g.a * 0.35 }));
+    const breathe = st.idle ? Math.sin(t * 2) * 0.6 : 0;
+    c.save(); c.beginPath(); c.rect(-30, -30, W + 60, hy + 30); c.clip();
+    figure(c, rx, ry + fall * fall * rh * 1.4, rs + breathe, fg, { alpha: D.walking ? 1 - Math.max(0, (w - 0.75) / 0.25) : 1 });
+    c.restore();
+    if (D.slamT) { // the hallway goes to black from the door outward
+      const e = ease((now - D.slamT - 120) / 650); if (e > 0) { c.fillStyle = dark ? 'rgba(226,50,27,.18)' : C.ink; const ex = ddx * (1 - e), ey = ddy * (1 - e), ew = ddw + (W - ddw) * e + 2, eh = ddh + (H - ddh) * e + 2; c.fillRect(ex - 1, ey - 1, ew, eh); }
+    }
+  });
+  return Object.assign(ctl, {
+    name: dark ? 'lights' : 'corridor',
+    question({ event, i } = {}) {
+      D.ev = event; D.slamT = 0;
+      if (D.open > 0.3 || D.walking) { D.zoom = 0; }
+      D.open = 0; D.target = 0; D.walk = 0; D.walking = false;
+      if (i != null) D.n = i + 1;
+    },
+    right(fast = 0.5) { D.target = 1; D.walking = true; D.walk = 0; st.kick = 3 + fast * 9; if (fast > 0.45) for (let k = 1; k <= 3; k++) D.ghosts.push({ x: -k * 16, a: 1 - k * 0.25 }); },
+    wrong() { D.slamT = performance.now(); st.kick = 16; return new Promise((r) => setTimeout(r, 1050)); },
+  });
+};
+Scenes.lights = (cv, o = {}) => Scenes.corridor(cv, { ...o, dark: true });
+Scenes.chamber = Scenes.corridor; // old setting, same hallway now
 
-  // alternative: a dark test chamber. walls close in, a scanner sweeps the floor, the floor cracks on a miss
-  function chamber(canvas, opts = {}) {
-    const { ctx, st, ro } = base(canvas, opts);
-    let raf, last = performance.now(), snap = 0;
-    function frame(now) {
-      const dt = Math.min(0.05, (now - last) / 1000); last = now; st.t += dt; snap *= Math.pow(0.05, dt); st.kick *= Math.pow(0.02, dt);
-      const { W, H } = st; const lit = st.idle ? 1 : st.frac;
-      ctx.save(); if (st.kick > 0.5) ctx.translate(0, -st.kick);
-      ctx.fillStyle = '#030405'; ctx.fillRect(0, -20, W, H + 40);
-      const close = (1 - lit) * 0.38 - snap * 0.1; const wl = W * Math.max(0, close);
-      const gold = st.surge;
-      // back wall + floor grid
-      ctx.fillStyle = gold ? '#2a1f08' : '#0b1015'; ctx.fillRect(wl, 0, W - wl * 2, H * 0.62);
-      ctx.fillStyle = gold ? '#1d1505' : '#080c10'; ctx.fillRect(0, H * 0.62, W, H);
-      ctx.strokeStyle = gold ? 'rgba(255,200,90,.15)' : 'rgba(120,180,210,.1)'; ctx.lineWidth = 1;
-      for (let i = 0; i < 12; i++) { const y = H * 0.62 + (i * i) * 2.2; ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke(); }
-      // scanner sweep
-      if (!st.glitch) { const sx = (Math.sin(st.t * 1.8) * 0.5 + 0.5) * W; const g = ctx.createLinearGradient(sx - 40, 0, sx + 40, 0); g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(0.5, gold ? 'rgba(255,200,80,.35)' : 'rgba(255,70,70,.3)'); g.addColorStop(1, 'rgba(0,0,0,0)'); ctx.fillStyle = g; ctx.fillRect(sx - 40, H * 0.62, 80, H); }
-      // closing walls
-      ctx.fillStyle = '#11171c'; ctx.fillRect(0, 0, wl, H); ctx.fillRect(W - wl, 0, wl, H);
-      ctx.fillStyle = 'rgba(255,90,60,.6)'; ctx.fillRect(wl - 3, 0, 3, H); ctx.fillRect(W - wl, 0, 3, H);
-      // crack
-      if (st.crack > 0) { ctx.strokeStyle = '#fff'; ctx.lineWidth = 2; for (let i = 0; i < 8; i++) { const a = (i / 8) * Math.PI; ctx.beginPath(); ctx.moveTo(W / 2, H * 0.92); ctx.lineTo(W / 2 + Math.cos(a) * W * 0.4 * st.crack, H * 0.92 - Math.sin(a) * 30 * st.crack); ctx.stroke(); } }
-      if (st.fall < 1) drawRunner(ctx, W / 2, H * 0.95 + st.fall * H * 0.5, H * 0.5, st.t * 2, st.num, 1 - st.fall, true, gold);
-      const vg = ctx.createRadialGradient(W / 2, H / 2, H * 0.1, W / 2, H / 2, H); vg.addColorStop(0, 'rgba(0,0,0,0)'); vg.addColorStop(1, `rgba(0,0,0,${0.5 + (1 - lit) * 0.4})`); ctx.fillStyle = vg; ctx.fillRect(0, 0, W, H);
-      ctx.restore();
-      raf = requestAnimationFrame(frame);
+// THIN ICE: eight pairs of panes going into the distance. left is true, right is false.
+Scenes.ice = (cv, o = {}) => {
+  const B = { n: 8, start: 0, cur: 0, rows: [], pos: 0, posT: 0, breakT: 0, breakRow: -1, breakSide: 0 };
+  const reset = (start) => { B.start = start; B.rows = Array.from({ length: B.n }, (_, i) => ({ done: i < start, side: i < start ? 0 : -1, broken: -1 })); B.cur = start; B.pos = start - 1; B.posT = start - 1; };
+  reset(0);
+  const { st, ctl } = base(cv, (c, W, H, dt, now, st) => {
+    const t = (now - st.t0) / 1000, frac = st.idle ? 0.6 + 0.3 * Math.sin(t) : st.frac;
+    B.pos += (B.posT - B.pos) * Math.min(1, dt * 8);
+    c.fillStyle = C.paper; c.fillRect(-30, -30, W + 60, H + 60);
+    const hy = H * 0.07, K = (H * 0.98 - hy) * 0.95, Y = (z) => hy + K / z, cx = W / 2, z0 = 1.25, dz = 0.62, depth = 0.4;
+    c.fillStyle = C.ink; c.fillRect(-30, hy, W + 60, 1);
+    // side rails
+    c.strokeStyle = C.ink; c.lineWidth = 1; c.beginPath(); c.moveTo(cx - W * 0.46 / 0.95, Y(0.95)); c.lineTo(cx, hy); c.moveTo(cx + W * 0.46 / 0.95, Y(0.95)); c.lineTo(cx, hy); c.globalAlpha = 0.25; c.stroke(); c.globalAlpha = 1;
+    for (let i = B.n - 1; i >= 0; i--) {
+      const za = z0 + i * dz, zb = za + depth, ya = Y(za), yb = Y(zb), row = B.rows[i];
+      const half = (z) => (W * 0.44) / z, gap = (z) => (W * 0.035) / z;
+      for (const sd of [0, 1]) {
+        const s = sd === 0 ? -1 : 1;
+        let drop = 0, alpha = 1;
+        if (row.broken === sd) { const e = B.breakT ? (now - B.breakT) / 900 : 1; drop = e * e * H * 0.6; alpha = Math.max(0, 1 - e); }
+        const p = [[cx + s * gap(za), ya + drop], [cx + s * half(za), ya + drop], [cx + s * half(zb), yb + drop], [cx + s * gap(zb), yb + drop]];
+        c.save(); c.globalAlpha = alpha; c.beginPath(); p.forEach((q, k) => (k ? c.lineTo(q[0], q[1]) : c.moveTo(q[0], q[1]))); c.closePath();
+        const solid = row.done && row.side === sd;
+        if (solid) { c.fillStyle = C.ink; c.fill(); }
+        else { c.fillStyle = i === B.cur ? 'rgba(13,13,12,.06)' : 'rgba(13,13,12,.02)'; c.fill(); c.strokeStyle = C.ink; c.lineWidth = i === B.cur ? 1.6 : 0.8; c.stroke(); }
+        if (row.broken === sd) { c.strokeStyle = C.red; c.lineWidth = 1.5; const mx = (p[0][0] + p[1][0]) / 2, my = (p[0][1] + p[2][1]) / 2; for (let k = 0; k < 6; k++) { c.beginPath(); c.moveTo(mx, my); c.lineTo(mx + Math.cos(k * 1.05 + 0.3) * half(za) * 0.45, my + Math.sin(k * 1.05 + 0.3) * (ya - yb) * 0.6); c.stroke(); } }
+        c.restore();
+        if (i === B.cur && !B.breakT) { c.fillStyle = C.mute; c.font = `600 ${Math.max(8, 10 / za * 1.25)}px ${MONO}`; c.textAlign = 'center'; c.fillText(sd === 0 ? 'TRUE' : 'FALSE', (p[0][0] + p[1][0]) / 2, ya + 14); }
+      }
+      if (i === B.cur && !B.breakT) { const wl = (W * 0.88 / za) * frac; c.fillStyle = C.red; c.fillRect(cx - wl / 2, ya + 2, wl, 2); }
     }
-    raf = requestAnimationFrame(frame);
-    return {
-      name: 'chamber', setFrac(f) { st.frac = f; }, setMode(m) { Object.assign(st, m); }, idle(b) { st.idle = b; },
-      question() { st.fall = 0; st.falling = false; st.crack = 0; },
-      right(fast = 0.5) { snap = 1; st.kick = 6 + fast * 14; },
-      wrong() { return new Promise((res) => { const t0 = performance.now(); const step = () => { const e = (performance.now() - t0) / 1000; st.crack = Math.min(1, e * 2.5); if (e > 0.4) st.fall = Math.min(1, (e - 0.4) * 1.6); if (e < 1.2) requestAnimationFrame(step); else res(); }; step(); }); },
-      destroy() { cancelAnimationFrame(raf); ro.disconnect(); },
-    };
-  }
+    // runner stands on the last solid row
+    const zr = B.pos < 0 ? 0.98 : z0 + B.pos * dz + depth / 2, fy = Y(zr);
+    const fall = B.breakT ? Math.max(0, (now - B.breakT - 150) / 700) : 0;
+    c.save(); c.beginPath(); c.rect(-30, -30, W + 60, H + 60); c.clip();
+    figure(c, cx, fy + fall * fall * H * 0.5, (H * 0.3) / zr * (1 - fall * 0.3), C.ink, { alpha: 1 - Math.min(1, fall) });
+    c.restore();
+  });
+  return Object.assign(ctl, {
+    name: 'ice',
+    bridge(start = 0) { reset(start); },
+    mark(i) { B.cur = i; },
+    step(i, left, ok) { const row = B.rows[i]; if (!row) return; if (ok) { row.done = true; row.side = left ? 0 : 1; B.posT = i; } else { row.broken = left ? 0 : 1; B.breakT = performance.now(); B.breakRow = i; } },
+    question() {}, right(fast = 0.5) { st.kick = 3 + fast * 8; },
+    wrong() { if (!B.breakT) B.breakT = performance.now(); st.kick = 14; return new Promise((r) => setTimeout(r, 1000)); },
+  });
+};
 
-  // elevator climb: the player stands in a lift. each right answer is a floor up; a miss snaps the cable
-  function elevator(canvas, opts = {}) {
-    const { ctx, st, ro } = base(canvas, opts);
-    const L = { floor: opts.floor || 1, scroll: 0, vel: 0, rise: 0, door: 1, doorT: 1, drop: 0, dropV: 0, snapped: false, flicker: 0, sparks: [] };
-    let raf, last = performance.now();
-    function frame(now) {
-      const dt = Math.min(0.05, (now - last) / 1000); last = now; st.t += dt;
-      // rise: scroll the shaft down while the car "goes up"
-      if (st.idle) L.scroll += dt * 0.35;
-      if (L.rise > 0) { const step = Math.min(L.rise, dt * (1.6 + st.boost * 1.2)); L.scroll += step; L.rise -= step; if (L.rise <= 0.001) { L.rise = 0; L.doorT = 1; } }
-      L.door += (L.doorT - L.door) * Math.min(1, dt * 12);
-      st.boost *= Math.pow(0.3, dt); st.kick *= Math.pow(0.02, dt);
-      if (L.snapped) { L.dropV += dt * 2.6; L.drop += L.dropV * dt; }
-      L.flicker = Math.max(0, L.flicker - dt);
-      draw(); raf = requestAnimationFrame(frame);
-    }
-    function draw() {
-      const { W, H } = st; const gold = st.surge; const lit = st.idle ? 1 : st.glitch ? 1 : st.frac;
-      ctx.save(); if (st.kick > 0.5) ctx.translate(0, st.kick * 0.6);
-      ctx.fillStyle = gold ? '#120c02' : '#030506'; ctx.fillRect(0, -20, W, H + 40);
-      const FH = H * 0.62; // one floor in pixels
-      const off = (L.scroll * FH) % FH;
-      const carW = Math.min(W * 0.46, H * 0.55), carH = H * 0.6, carX = W / 2 - carW / 2, carY = H * 0.24 + L.drop * H;
-      // shaft rails
-      ctx.fillStyle = gold ? '#3a2a08' : '#0d1419'; ctx.fillRect(W * 0.12, 0, 8, H); ctx.fillRect(W * 0.88 - 8, 0, 8, H);
-      // floor slabs scrolling past, with numbers; lamps above you go out floor by floor (the clock)
-      const base = Math.floor(L.scroll);
-      for (let k = -1; k < 4; k++) {
-        const y = carY + carH + 6 - (k + 1) * FH + off + (L.drop * H) * -1 * 0; // slab under floor (base+k+1)
-        const fl = L.floor - 1 + (k + 1) - Math.floor(L.scroll - base);
-        ctx.fillStyle = gold ? '#4a360c' : '#141c22'; ctx.fillRect(0, y, W, 10);
-        ctx.fillStyle = gold ? 'rgba(255,210,120,.55)' : 'rgba(170,200,220,.35)'; ctx.font = '800 12px "JetBrains Mono", monospace'; ctx.textAlign = 'left';
-        if (fl > 0) ctx.fillText(`F${fl}`, 8, y - 6);
-      }
-      // lamps column above the car: top ones die first
-      const N = 8; const litN = Math.ceil(lit * N);
-      for (let i = 0; i < N; i++) {
-        const y = carY - 14 - i * ((carY - 6) / N) ; if (y < 2) continue;
-        const on = (i < litN) && !(L.flicker > 0 && Math.random() < 0.5);
-        ctx.fillStyle = on ? (gold ? '#ffd27a' : '#dff3ff') : '#1a1f24';
-        if (on) { ctx.shadowColor = gold ? '#ffbf47' : '#bfe6ff'; ctx.shadowBlur = 12; }
-        ctx.beginPath(); ctx.arc(W * 0.88 - 22, y, 4, 0, TAU); ctx.fill(); ctx.beginPath(); ctx.arc(W * 0.12 + 22, y, 4, 0, TAU); ctx.fill(); ctx.shadowBlur = 0;
-      }
-      // speed lines while rising
-      if (L.rise > 0 || st.idle || gold) {
-        ctx.strokeStyle = gold ? 'rgba(255,210,120,.35)' : 'rgba(200,230,255,.2)'; ctx.lineWidth = 1.5;
-        for (let i = 0; i < 14; i++) { const x = ((i * 73) % W); const y0 = ((st.t * 900 + i * 131) % (H + 80)) - 40; ctx.beginPath(); ctx.moveTo(x, y0); ctx.lineTo(x, y0 + 30 + st.boost * 30); ctx.stroke(); }
-      }
-      // cable
-      ctx.strokeStyle = '#6b7780'; ctx.lineWidth = 3;
-      if (!L.snapped) { ctx.beginPath(); ctx.moveTo(W / 2, 0); ctx.lineTo(W / 2, carY); ctx.stroke(); }
-      else { ctx.beginPath(); ctx.moveTo(W / 2, 0); ctx.lineTo(W / 2 + 6, carY * 0.25 - L.drop * 30); ctx.stroke(); }
-      for (const p of L.sparks) { p.x += p.vx; p.y += p.vy; p.vy += 0.4; p.l -= 1; ctx.fillStyle = `rgba(255,${180 + (p.l % 60)},80,${p.l / 30})`; ctx.fillRect(p.x, p.y, 2, 2); }
-      L.sparks = L.sparks.filter((p) => p.l > 0);
-      // the car
-      const flick = L.flicker > 0 && Math.random() < 0.55;
-      ctx.fillStyle = gold ? '#2a1d06' : '#0b1116'; ctx.strokeStyle = gold ? '#ffcf6a' : '#5f7a8c'; ctx.lineWidth = 2;
-      ctx.beginPath(); ctx.roundRect(carX - 6, carY - 6, carW + 12, carH + 12, 8); ctx.fill(); ctx.stroke();
-      // interior light
-      const inside = ctx.createLinearGradient(0, carY, 0, carY + carH);
-      const glow = flick ? 0.05 : 0.25 + 0.6 * lit;
-      inside.addColorStop(0, gold ? `rgba(255,205,110,${glow})` : `rgba(210,235,255,${glow * 0.8})`); inside.addColorStop(1, `rgba(10,14,18,${0.9})`);
-      ctx.fillStyle = inside; ctx.fillRect(carX, carY, carW, carH);
-      // the player
-      drawRunner(ctx, W / 2, carY + carH - 4, carH * 0.78, 0, st.num, 1, true, gold);
-      // doors
-      const dw = (carW / 2) * (1 - L.door);
-      ctx.fillStyle = gold ? 'rgba(90,65,15,.92)' : 'rgba(28,38,46,.94)';
-      ctx.fillRect(carX, carY, dw, carH); ctx.fillRect(carX + carW - dw, carY, dw, carH);
-      ctx.strokeStyle = 'rgba(160,200,225,.4)'; ctx.lineWidth = 1; if (dw > 2) { ctx.strokeRect(carX, carY, dw, carH); ctx.strokeRect(carX + carW - dw, carY, dw, carH); }
-      // floor display
-      ctx.fillStyle = '#05080a'; ctx.fillRect(W / 2 - 34, carY - 30, 68, 20);
-      ctx.fillStyle = L.snapped ? '#ff5a4a' : gold ? '#ffd27a' : '#ff8a4a'; ctx.font = '800 14px "JetBrains Mono", monospace'; ctx.textAlign = 'center';
-      ctx.fillText(L.snapped ? '▼ ▼ ▼' : `▲ ${String(L.floor).padStart(2, '0')}`, W / 2, carY - 15);
-      // darkness from above + vignette
-      const dark = st.idle ? 0.1 : (1 - lit);
-      const g = ctx.createLinearGradient(0, 0, 0, H); g.addColorStop(0, `rgba(0,0,0,${0.35 + dark * 0.6})`); g.addColorStop(0.6, `rgba(0,0,0,${dark * 0.35})`); g.addColorStop(1, 'rgba(0,0,0,.5)');
-      ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
-      if (flick) { ctx.fillStyle = 'rgba(0,0,0,.55)'; ctx.fillRect(0, 0, W, H); }
-      if (gold) { ctx.fillStyle = 'rgba(255,190,60,.07)'; ctx.fillRect(0, 0, W, H); }
-      ctx.restore();
-      if (st.glitch && Math.random() < 0.25) { const y = Math.random() * H, h = 4 + Math.random() * 18, dx = (Math.random() - 0.5) * 30; ctx.drawImage(canvas, 0, y * st.dpr, W * st.dpr, h * st.dpr, dx, y, W, h); ctx.fillStyle = 'rgba(80,255,220,.12)'; ctx.fillRect(0, y, W, h); }
-    }
-    raf = requestAnimationFrame(frame);
-    return {
-      name: 'elevator',
-      setFrac(f) { st.frac = f; }, setMode(m) { Object.assign(st, m); }, idle(b) { st.idle = b; },
-      setFloor(n) { L.floor = n; },
-      question() { L.snapped = false; L.drop = 0; L.dropV = 0; L.doorT = 1; },
-      right(fast = 0.5) { L.doorT = 0; st.boost = 0.6 + fast * 1.6; st.kick = 5 + fast * 12; setTimeout(() => { L.rise += 1; L.floor += 1; }, 140); },
-      wrong() {
-        return new Promise((res) => {
-          L.flicker = 0.55; L.doorT = 0;
-          setTimeout(() => { L.snapped = true; for (let i = 0; i < 40; i++) L.sparks.push({ x: st.W / 2, y: (st.H * 0.24) * 0.6, vx: (Math.random() - 0.5) * 6, vy: -Math.random() * 4, l: 20 + Math.random() * 20 }); }, 520);
-          setTimeout(res, 1500);
-        });
-      },
-      destroy() { cancelAnimationFrame(raf); ro.disconnect(); },
-    };
-  }
-  window.Scenes = { corridor, chamber, elevator };
-})();
+// TUG OF WAR: one line, you on the left, the ghost (a dashed outline of a past player) on the right
+Scenes.tug = (cv, o = {}) => {
+  const R = { pos: 0, shown: 0, jerk: 0, ghost: o.ghost || 'ghost', num: o.num || 0 };
+  const { st, ctl } = base(cv, (c, W, H, dt, now, st) => {
+    R.shown += (R.pos - R.shown) * Math.min(1, dt * 6); R.jerk *= Math.pow(0.02, dt);
+    c.fillStyle = C.paper; c.fillRect(-30, -30, W + 60, H + 60);
+    const fy0 = H * 0.86, hh = Math.min(H * 0.4, W * 0.34), y = fy0 - hh * 0.5, cx = W / 2, span = W * 0.36, off = -(R.shown / 6) * span, foff = off * 0.3;
+    const fy = fy0; c.fillStyle = C.ink; c.fillRect(-30, fy, W + 60, 1);
+    // the line you must not cross, and the two edges
+    c.fillStyle = C.ink; c.fillRect(cx - 0.5, y - 40, 1, 80);
+    c.font = `600 9px ${MONO}`; c.textAlign = 'center'; c.fillStyle = C.mute; c.fillText('CENTRE', cx, y - 48);
+    c.fillStyle = C.red; c.fillRect(cx - span - 1, fy - 14, 2, 14); c.fillRect(cx + span - 1, fy - 14, 2, 14);
+    const lx = cx - W * 0.26 + foff - R.jerk * 8, gx = cx + W * 0.27 + foff;
+    c.strokeStyle = C.ink; c.lineWidth = 2; c.beginPath(); c.moveTo(lx + 10, y); for (let x = lx + 10; x <= gx - 10; x += 6) c.lineTo(x, y + Math.sin(x * 0.08 + now * 0.004) * 0.8); c.stroke();
+    c.fillStyle = C.red; c.fillRect(cx + off - 5, y - 9, 10, 18); // the flag on the rope
+    const h = hh;
+    figure(c, lx, fy, h, C.ink, { lean: -0.32 - R.jerk * 0.15 });
+    figure(c, gx, fy, h, C.ink, { lean: 0.32, hollow: true });
+    c.font = `600 10px ${MONO}`; c.fillStyle = C.ink; c.fillText(`YOU · ${String(R.num).padStart(3, '0')}`, lx, fy + 18); c.fillStyle = C.mute; c.fillText(String(R.ghost).toUpperCase(), gx, fy + 18);
+    const f = st.idle ? 1 : st.frac; c.fillStyle = C.red; c.fillRect(cx - (W * 0.4) * f, H * 0.12, W * 0.8 * f, 2);
+  });
+  return Object.assign(ctl, { name: 'tug', rope(p) { R.pos = p; }, question() {}, right(fast = 0.5) { R.jerk = 1; st.kick = 3 + fast * 6; }, wrong() { st.kick = 10; return new Promise((r) => setTimeout(r, 700)); } });
+};
+
+// THE ELEVATOR between floors: doors shut, the shaft lines rush past, doors open on a harder floor
+Scenes.elevator = (cv, o = {}) => {
+  const E = { t0: performance.now(), rideT: 0 };
+  const { st, ctl } = base(cv, (c, W, H, dt, now, st) => {
+    const t = (now - E.t0) / 1000;
+    c.fillStyle = C.paper; c.fillRect(-30, -30, W + 60, H + 60);
+    const cw = Math.min(W * 0.6, 260), ch = Math.min(H * 0.55, 420), cx = W / 2, top = H * 0.2, x0 = cx - cw / 2;
+    // inside the car
+    c.fillStyle = C.shade; c.fillRect(x0, top, cw, ch);
+    const ride = E.rideT ? (now - E.rideT) / 1000 : 0, speed = E.rideT ? Math.min(1, ride * 2) * (ride > 1.15 ? Math.max(0, 1 - (ride - 1.15) * 3) : 1) : 0;
+    if (speed > 0) { c.save(); c.beginPath(); c.rect(x0, top, cw, ch); c.clip(); c.fillStyle = C.ink; for (let k = 0; k < 14; k++) { const yy = top + ((k * 53 + ride * 2200) % (ch + 60)) - 30; c.globalAlpha = 0.15 + 0.5 * speed; c.fillRect(x0, yy, cw, 1 + speed * 2); } c.restore(); c.globalAlpha = 1; }
+    figure(c, cx, top + ch, ch * 0.5, C.ink, { alpha: 0.9 });
+    // the doors: closed during the ride, open before and after
+    let shut = ease(t / 0.4);
+    if (E.rideT && ride > 1.3) shut = 1 - ease((ride - 1.3) / 0.45);
+    const dwid = (cw / 2) * shut;
+    c.fillStyle = C.ink; c.fillRect(x0, top, dwid, ch); c.fillRect(x0 + cw - dwid, top, dwid, ch);
+    if (shut > 0.98) { c.fillStyle = C.red; c.fillRect(cx - 0.5, top, 1, ch); }
+    c.strokeStyle = C.ink; c.lineWidth = 2; c.strokeRect(x0 - 8, top - 8, cw + 16, ch + 8);
+    c.fillStyle = C.ink; c.fillRect(-30, top + ch, W + 60, 1);
+    // the counter: a red bar climbing beside the car
+    const lvl = Math.min(1, ride / 1.2); c.fillStyle = C.red; c.fillRect(x0 + cw + 22, top + ch - ch * (0.15 + 0.85 * lvl), 3, ch * (0.15 + 0.85 * lvl));
+    c.fillStyle = C.ink; for (let k = 0; k <= 4; k++) c.fillRect(x0 + cw + 18, top + (ch * k) / 4, 11, 1);
+  });
+  return Object.assign(ctl, { name: 'elevator', question() {}, right() { E.rideT = performance.now(); st.kick = 2; }, wrong() { return Promise.resolve(); } });
+};

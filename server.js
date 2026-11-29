@@ -278,6 +278,16 @@ async function pickQuestions(p, src, from, to, tier, n, { weakTopics = [], deadl
   const picked = weakTopics.length ? got.slice(0, n) : shuffle(got.slice(0, Math.max(n, Math.min(got.length, n + 4)))).slice(0, n);
   return { qs: picked, via };
 }
+// can a multiple-choice question stand as a typed door? short answer, no "which of these" style
+function typeable(b) {
+  if (b.kind === 'exact') return true;
+  if (b.kind === 'tf' || !b.c) return false;
+  const a = String(b.c[b.a] || '');
+  if (!a || a.length > 24 || a.split(/\s+/).length > 3) return false;
+  if (/which of (these|the following)|following|\bnot\b|\bexcept\b|true or false|how many|what year|percent/i.test(b.q)) return false;
+  if (/all of the above|none of the above|both/i.test(b.c.join(' '))) return false;
+  return true;
+}
 function toItem(base, type) {
   if (base.kind === 'tf') return { type: 'tf', q: base.q, claim: null, answer: !!base.truth, answerText: base.truth ? 'True' : 'False', t: base.t, why: base.why, base, bsec: base.sec };
   if (base.kind === 'exact') return { type: 'text', q: base.q, answerText: base.answer, accept: base.accept || [], t: base.t, why: base.why, base, bsec: base.sec };
@@ -312,6 +322,10 @@ function textMatches(guess, answer, accept = []) {
 
 // ---------- rounds ----------
 const rounds = new Map();
+// the game master's log: a short public record of what the agent did (no secrets, no urls)
+const GLOG = [];
+function glog(msg) { GLOG.push({ t: Date.now(), m: String(msg).slice(0, 160) }); if (GLOG.length > 60) GLOG.shift(); }
+{ const ol = console.log.bind(console); console.log = (...a) => { const m = a.join(' '); if (m.startsWith('[self-check]')) glog(m.replace('[self-check] ', 'self-check: ')); ol(...a); }; }
 function publicItem(r, i) {
   const it = r.items[i]; if (!it) return null;
   const o = { i, n: r.plan ? r.plan.length : r.items.length, type: it.type, q: it.q, topic: it.t, sec: it.sec || r.sec, speedup: !!it.speedup, event: it.event || null, left: r.left[i - 1] ?? START_PLAYERS, leftNext: r.left[i], returning: !!it.returning };
@@ -331,7 +345,8 @@ async function buildRound(r, p, src) {
       if (r.items.length >= total) break;
       if (!b.returning && asked.has(hashq(b.q)) && r.items.length) continue;
       const i = r.items.length;
-      const type = r.type === 'ice' ? 'tf' : r.type === 'lights' && i === total - 1 ? 'text' : 'mcq';
+      let type = r.type === 'ice' ? 'tf' : r.type === 'lights' && i === total - 1 ? 'text' : (r.plan[i] && r.plan[i].kind) || 'mcq';
+      if (type === 'text' && !typeable(b)) type = 'mcq';
       const it = toItem(b, type); it.returning = !!b.returning; applyPlan(it, r.plan[i], r);
       r.items.push(it); asked.add(hashq(b.q));
       p.asked[src.id] = [...(p.asked[src.id] || []), { h: hashq(b.q), q: b.q }].slice(-300);
@@ -363,6 +378,7 @@ async function buildRound(r, p, src) {
     r.via = r.via || via; add(qs);
   }
   r.done = true; if (!r.items.length) r.status = 'empty';
+  { const c = (t) => r.items.filter((x) => x.type === t).length; const pl = (n, w) => `${n} ${w}${n === 1 ? '' : 's'}`; glog(`built floor ${r.game || 1} of ${src.title} (${r.tier === 'real' ? 'real one' : r.tier}): ${pl(c('mcq'), 'choice door')}, ${pl(c('tf'), 'true/false door')}, ${pl(c('text'), 'typed door')}, from ${r.via === 'llm' ? 'the model' : r.via === 'text' ? 'the text' : 'the bank'}`); }
   r.waiters.splice(0).forEach((f) => f());
   save('players', p.id, p);
 }
@@ -378,7 +394,17 @@ function makePlan(r, total, { deaths = 0, fast = false } = {}) {
     if (r.type === 'ice') sec = Math.max(sec, 5);
     sec -= adj;
     if (text) sec = sec * 2 + 4;
-    return { sec: Math.round(clamp(sec, 3, text ? 20 : 12) * 10) / 10, speedup: !text && rnd() < 0.25, event: null, adj, text };
+    // mix door kinds: buttons, true/false, typed. more typed doors on higher tiers and floors
+    let kind = null;
+    if (!text && i > 0 && (r.type === 'corridor' || r.type === 'lights' || r.type === 'tug')) {
+      const fl = Math.max(1, r.game || 1);
+      const pText = r.type === 'tug' ? 0 : ({ casual: 0.08, fan: 0.18, real: 0.3 }[r.tier] || 0.18) + (fl - 1) * 0.08;
+      const pTf = r.type === 'lights' ? 0.1 : 0.2;
+      const x = rnd();
+      if (x < pText) kind = 'text'; else if (x < pText + pTf) kind = 'tf';
+    }
+    if (kind === 'text') { sec = sec * 2 + 4; }
+    return { sec: Math.round(clamp(sec, 3, text || kind === 'text' ? 20 : 12) * 10) / 10, speedup: !text && !kind && rnd() < 0.25, event: null, adj, text: text || kind === 'text', kind };
   });
   if (r.type === 'corridor' || r.type === 'lights') {
     const last = total - 1;
@@ -395,6 +421,7 @@ function makePlan(r, total, { deaths = 0, fast = false } = {}) {
 function applyPlan(it, pl, r) {
   if (!pl) { it.sec = r.sec; return; }
   let sec = pl.sec;
+  if (pl.kind === 'text' && it.type !== 'text') sec = Math.max(3, Math.round(((pl.sec - 4) / 2) * 10) / 10);
   if (it.bsec && !pl.event && !pl.text && it.type !== 'text') sec = Math.round(clamp(it.bsec * (r.type === 'lights' ? 0.5 : 1) - pl.adj, 3, 12) * 10) / 10;
   if (it.type === 'text' && !pl.text) sec = Math.min(20, sec * 2 + 4);
   it.sec = sec; it.speedup = pl.speedup && it.type !== 'text'; it.event = pl.event;
@@ -509,7 +536,7 @@ function blockedHost(h) {
 }
 
 // ---------- http ----------
-const MIME = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.svg': 'image/svg+xml', '.png': 'image/png', '.ico': 'image/x-icon', '.json': 'application/json', '.webmanifest': 'application/manifest+json' };
+const MIME = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.svg': 'image/svg+xml', '.png': 'image/png', '.ico': 'image/x-icon', '.json': 'application/json', '.webmanifest': 'application/manifest+json', '.ttf': 'font/ttf', '.woff2': 'font/woff2' };
 function send(res, code, obj, type = 'application/json') {
   const body = type === 'application/json' ? JSON.stringify(obj) : obj;
   res.writeHead(code, { 'Content-Type': type, 'Cache-Control': 'no-store', 'Access-Control-Allow-Origin': '*' });
@@ -536,6 +563,7 @@ function sourceView(src, p) {
 async function api(req, res, url) {
   const parts = url.pathname.split('/').filter(Boolean); // ['api', ...]
   const M = req.method;
+  if (parts[1] === 'log') return send(res, 200, { log: GLOG.slice(-25).reverse() });
   if (parts[1] === 'health') {
     return send(res, 200, { ok: true, game: 'prove-it', scene: SCENE, sprite: process.env.SPRITE_NAME || null, llm: llm.stats(), players: fs.readdirSync(path.join(DATA, 'players')).length, sources: fs.readdirSync(path.join(DATA, 'sources')).length, daily: dailySpec() });
   }
@@ -560,7 +588,8 @@ async function api(req, res, url) {
     if (!src) {
       src = { id: sid, arena: 'fandom', title, kind: 'title', emoji: '🎞️', color: '#ff6a2b', unit: 'Part', units: [{ name: 'The beginning' }, { name: 'The middle' }, { name: 'The ending' }], created: Date.now() };
       save('sources', sid, src);
-      wikiSummary(title).then((w) => { if (w) { src.wiki = w; save('sources', sid, src); } });
+      glog(`new topic typed: ${title}`);
+      wikiSummary(title).then((w) => { if (w) { src.wiki = w; save('sources', sid, src); glog(`read the wikipedia summary for ${title}`); } });
     }
     return send(res, 200, sourceView(src, getPlayer(b.pid)));
   }
@@ -581,7 +610,7 @@ async function api(req, res, url) {
     if (text.split(/\s+/).length < 60) return send(res, 400, { error: 'need at least ~60 words of notes' });
     const units = segmentText(text.slice(0, 400000), 'study');
     const src = { note, id: 's_' + rid(6), arena: 'study', title: String(b.title || 'My notes').slice(0, 60), kind: 'notes', emoji: '📚', color: '#249f9c', unit: 'Section', units, created: Date.now(), by: b.pid };
-    save('sources', src.id, src);
+    save('sources', src.id, src); glog(`read notes "${src.title}": ${units.length} sections${note ? ', ' + note : ''}`);
     { const g1 = ladder(src)[0]; fillPool(src, g1.from, g1.to, 'fan', 10).catch(() => {}); }
     return send(res, 200, sourceView(src, getPlayer(b.pid)));
   }
@@ -603,19 +632,19 @@ async function api(req, res, url) {
       const { title, text } = extractArticle(html);
       if (text.split(/\s+/).length < 150) return send(res, 400, { error: 'could not find enough article text on that page' });
       src = { id: sid, arena: 'article', title, kind: 'article', emoji: '📰', color: '#f5b301', unit: 'Part', url: u.href, units: segmentText(text, 'article'), created: Date.now() };
-      save('sources', sid, src);
+      save('sources', sid, src); glog(`read an article: ${title.slice(0, 80)} (${src.units.length} parts)`);
       { const g1 = ladder(src)[0]; fillPool(src, g1.from, g1.to, 'fan', 10).catch(() => {}); }
     }
     const v = sourceView(src, getPlayer(b.pid));
     const base = baseUrl(req);
-    v.share = { link: `${base}/?play=${sid}`, embed: `<iframe src="${base}/embed/${sid}" width="100%" height="140" style="border:0;border-radius:16px" title="Prove you read this"></iframe>` };
+    v.share = { link: `${base}/?play=${sid}`, embed: `<iframe src="${base}/embed/${sid}" width="100%" height="140" style="border:0" title="Prove you read this"></iframe>` };
     return send(res, 200, v);
   }
   if (parts[1] === 'source' && parts[2]) {
     const src = getSource(parts[2]); if (!src) return send(res, 404, { error: 'not found' });
     const p = getPlayer(url.searchParams.get('pid'));
     const v = sourceView(src, p);
-    if (src.arena === 'article') { const base = baseUrl(req); v.share = { link: `${base}/?play=${src.id}`, embed: `<iframe src="${base}/embed/${src.id}" width="100%" height="140" style="border:0;border-radius:16px" title="Prove you read this"></iframe>` }; }
+    if (src.arena === 'article') { const base = baseUrl(req); v.share = { link: `${base}/?play=${src.id}`, embed: `<iframe src="${base}/embed/${src.id}" width="100%" height="140" style="border:0" title="Prove you read this"></iframe>` }; }
     // warm the pool for the next game this player will face
     const tier = url.searchParams.get('tier') || 'fan';
     const next = v.games.find((g) => !g.locked && !g.survived) || v.games[0];
@@ -676,7 +705,8 @@ async function api(req, res, url) {
       if (!r.items.length) return send(res, 503, { error: 'the game master could not think of questions. try again in a minute.' });
       const item = publicItem(r, i);
       if (!item) {
-        if (r.done && r.status === 'live' && i === r.items.length) { const p = getPlayer(r.pid); recordSurvive(p, r); return send(res, 200, { survived: true, player: publicPlayer(getPlayer(p.id)), left: r.left[i - 1] }); }
+        // only count it as survived once the last door was actually answered right (a prefetch must not end the round early)
+        if (r.type !== 'tug' && r.done && r.status === 'live' && i === r.items.length && r.lastOk === i - 1) { const p = getPlayer(r.pid); recordSurvive(p, r); return send(res, 200, { survived: true, player: publicPlayer(getPlayer(p.id)), left: r.left[i - 1] }); }
         return send(res, 404, { error: 'no more questions' });
       }
       if (!r.served) r.served = {};
@@ -695,7 +725,7 @@ async function api(req, res, url) {
       else if (it.type === 'mcq') correct = (b.choice | 0) === it.answer;
       else if (it.type === 'tf') correct = !!b.tf === it.answer;
       else correct = textMatches(b.text || '', it.answerText, it.accept);
-      p.totals.answered++; if (correct) p.totals.correct++;
+      p.totals.answered++; if (correct) { p.totals.correct++; r.lastOk = i; }
       const out = { correct, answerText: it.answerText, why: it.why, topic: it.t, left: r.left[i] };
       if (it.type === 'tf') out.truth = it.answer;
       if (it.type === 'mcq') out.answer = it.answer;
@@ -739,7 +769,7 @@ function embedPage(req, sid) {
   const src = getSource(sid);
   const base = baseUrl(req);
   const title = src ? src.title.replace(/[<>&"]/g, '') : 'this article';
-  return `<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width"><style>body{margin:0;font:600 15px system-ui,sans-serif;background:transparent}a{display:flex;gap:14px;align-items:center;padding:16px 18px;border-radius:16px;background:#0b0f0e;color:#f4f1ea;text-decoration:none;border:1px solid #1f3a33}b{color:#ff2e88}.s{display:flex;gap:6px;font-size:22px;color:#2bd4a8}small{display:block;color:#9fb3ad;font-weight:500;margin-top:3px}</style><a href="${base}/?play=${sid}" target="_blank" rel="noopener"><span class="s">▮</span><span>Did you really read <b>${title}</b>?<small>Prove it. One wrong answer and you are out. · Prove It</small></span></a>`;
+  return `<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width"><style>@font-face{font-family:IS;src:url(${base}/fonts/InstrumentSerif-Regular.ttf)}@font-face{font-family:IS;font-style:italic;src:url(${base}/fonts/InstrumentSerif-Italic.ttf)}@font-face{font-family:JB;src:url(${base}/fonts/JetBrainsMono.ttf)}body{margin:0;background:transparent}a{display:flex;gap:16px;align-items:center;padding:16px 18px;background:#f1eee7;color:#0d0d0c;text-decoration:none;border-top:2px solid #0d0d0c;border-bottom:1px solid #0d0d0c}.d{flex:none;width:30px;height:48px;background:#0d0d0c;position:relative}.d:after{content:"";position:absolute;right:-5px;top:0;bottom:0;width:5px;background:#e2321b}.t{font:400 23px/1.05 IS,Georgia,serif;letter-spacing:-.01em}.t em{font-style:italic}.m{display:block;margin-top:6px;font:600 10px JB,monospace;letter-spacing:.12em;text-transform:uppercase;color:#8b877e}.m b{color:#e2321b;font-weight:600}.go{margin-left:auto;font:600 11px JB,monospace;letter-spacing:.12em;text-transform:uppercase;white-space:nowrap}</style><a href="${base}/?play=${sid}" target="_blank" rel="noopener"><span class="d"></span><span><span class="t">Did you really read <em>${title}</em>?</span><span class="m">One wrong answer and you are out · <b>Prove it</b></span></span><span class="go">Prove it &#8594;</span></a>`;
 }
 
 const server = http.createServer(async (req, res) => {

@@ -3,15 +3,14 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1">
-<meta name="theme-color" content="#020304">
+<meta name="theme-color" content="#f1eee7">
 <title>Prove It · you know it? prove it.</title>
-<meta name="description" content="Run a dark hallway of doors, floor after floor. Every question is a door. 500 players, one wrong answer and you are out.">
+<meta name="description" content="A hallway of doors, floor after floor. Every question is a door. 500 players, one wrong answer and you are out.">
 <meta property="og:title" content="Prove It">
 <meta property="og:description" content="you know it? prove it. 500 players, one wrong answer and you're out.">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%23020304'/%3E%3Crect x='30' y='18' width='40' height='64' rx='3' fill='none' stroke='%23ff6a2b' stroke-width='8'/%3E%3C/svg%3E">
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@600;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/style.css">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' fill='%23f1eee7'/%3E%3Crect x='30' y='14' width='36' height='72' fill='%230d0d0c'/%3E%3Crect x='66' y='14' width='7' height='72' fill='%23e2321b'/%3E%3C/svg%3E">
+<link rel="preload" href="/fonts/InstrumentSerif-Regular.ttf" as="font" type="font/ttf" crossorigin>
+<link rel="stylesheet" href="/style.css?v=c1">
 </head>
 <body>
 <div id="grain"></div>
@@ -19,81 +18,84 @@
 <div id="fuse"><i id="fuse-bar"></i><b id="fuse-spark"></b></div>
 <div id="tunnel"></div>
 
-<!-- title -->
+<!-- title: first visit -->
 <section id="s-title" class="screen">
+  <div class="folio mono"><span>Prove It</span><span>500 players</span><span>One life</span></div>
   <canvas id="title-canvas"></canvas>
   <div class="title-ui">
-    <p class="kicker">500 players · one wrong answer and you are out</p>
-    <h1 class="display mega">PROVE IT</h1>
-    <p class="lead">you know <span id="title-hook">naruto</span>? <b>prove it.</b></p>
-    <input id="in-name" maxlength="24" placeholder="Your name" autocomplete="nickname">
-    <button id="btn-accept" class="btn hot block">Enter floor 1</button>
-    <p class="fine">The game master lives on its own computer and remembers every fall.</p>
+    <h1 class="mega rise">Prove it<span class="red">.</span></h1>
+    <p class="lead rise d1">You know <em id="title-hook">naruto</em>? Prove it.</p>
+    <label class="mono lbl rise d2" for="in-name">Your name, for the record</label>
+    <div class="line-field rise d2"><input id="in-name" maxlength="24" placeholder="Player" autocomplete="nickname"><button id="btn-accept" class="mono go">Enter floor I &#8594;</button></div>
+    <p class="fine mono rise d3">The game master lives on its own computer and remembers every fall.</p>
   </div>
 </section>
 
-<!-- lobby -->
+<!-- lobby / start -->
 <section id="s-lobby" class="screen">
-  <header class="topbar">
-    <div class="badge-player" id="me-badge"><span class="pn">000</span><span class="pl">PLAYER</span></div>
-    <div class="me-meta"><b id="me-name">-</b><span id="me-rank" class="rank">Contestant</span></div>
-    <div class="streak" id="me-streak" title="Win streak">🔥 0</div>
-  </header>
-  <div class="gameday card" id="gameday">
-    <div class="gd-left">
-      <p class="kicker hot-t">GAME DAY · <span id="gd-date"></span></p>
-      <h3 id="gd-title">Loading…</h3>
-      <p class="sub" id="gd-sub">Same doors for everyone today.</p>
-    </div>
-    <button class="btn hot" id="gd-play">Play</button>
-  </div>
-  <nav class="tabs" id="tabs">
+  <header class="folio mono" id="me-badge"><span>No. <b class="pn">000</b></span><span id="me-name">-</span><span><span id="me-rank" class="rank">Contestant</span> · <span id="me-streak">streak 0</span></span></header>
+  <div class="mark"><i></i></div>
+  <nav class="tabs mono" id="tabs">
     <button data-tab="fandom" class="on">Fandom</button>
     <button data-tab="study">Study</button>
     <button data-tab="article">Articles</button>
   </nav>
   <div class="tab" id="tab-fandom">
-    <h2 class="hook">you know <span id="hook-title">naruto</span>? <b>prove it.</b></h2>
-    <form class="custom-title" id="f-custom"><input id="in-custom" placeholder="Type any anime, movie, show or book…"><button class="btn ghost">Go</button></form>
-    <p class="sec-label">Anime</p><div class="grid" id="grid-anime"></div>
-    <p class="sec-label">Movies, shows &amp; books</p><div class="grid" id="grid-movie"></div>
+    <h1 class="ask rise">What do you want to be <em>tested</em> on<span class="red">?</span></h1>
+    <form class="line-field big rise d1" id="f-custom"><input id="in-custom" placeholder="a show, a film, a book…" autocomplete="off"><button class="mono go">Enter &#8629;</button></form>
+    <p class="mono hookline">you know <span id="hook-title">naruto</span>? prove it.</p>
+    <div class="idx rise d2"><div class="h mono"><span>Or open a file</span><span>Anime</span></div><div id="grid-anime"></div></div>
+    <div class="idx rise d3"><div class="h mono"><span>&nbsp;</span><span>Films, shows &amp; books</span></div><div id="grid-movie"></div></div>
   </div>
   <div class="tab hidden" id="tab-study">
-    <h2 class="hook">read your notes? <b>prove it.</b></h2>
-    <div class="card form">
-      <input id="st-title" placeholder="Course or book name (e.g. BIO 101)">
-      <textarea id="st-text" rows="7" placeholder="Paste your notes here. Headings like 'Chapter 2' or 'Topic 3' become the ranges."></textarea>
-      <label class="file"><input type="file" id="st-file" accept=".pdf,.txt,.md,text/plain,application/pdf"><span id="st-file-l">or upload a PDF / .txt (first 30 pages)</span></label>
-      <button class="btn cool block" id="st-go">Build my floors</button>
-      <p class="err" id="st-err"></p>
+    <h1 class="ask">Read your notes<span class="red">?</span> <em>Prove it.</em></h1>
+    <div class="form">
+      <label class="mono lbl">Course or book</label>
+      <div class="line-field"><input id="st-title" placeholder="BIO 101"></div>
+      <label class="mono lbl">Your notes</label>
+      <textarea id="st-text" rows="7" placeholder="Paste them here. Headings like 'Chapter 2' or 'Topic 3' become the floors."></textarea>
+      <label class="file mono"><input type="file" id="st-file" accept=".pdf,.txt,.md,text/plain,application/pdf"><span id="st-file-l">or upload a PDF or .txt (first 30 pages)</span></label>
+      <button class="btn block" id="st-go">Build my floors</button>
+      <p class="err mono" id="st-err"></p>
     </div>
   </div>
   <div class="tab hidden" id="tab-article">
-    <h2 class="hook">read the article? <b>prove it.</b></h2>
-    <div class="card form">
-      <input id="ar-url" inputmode="url" placeholder="Paste an article link">
-      <button class="btn gold block" id="ar-go">Open the article</button>
-      <p class="err" id="ar-err"></p>
-      <p class="fine">Writers: drop the badge at the end of your post to reward true readers.</p>
+    <h1 class="ask">Read the article<span class="red">?</span> <em>Prove it.</em></h1>
+    <div class="form">
+      <label class="mono lbl">Article link</label>
+      <div class="line-field"><input id="ar-url" inputmode="url" placeholder="https://"></div>
+      <button class="btn block" id="ar-go">Open the article</button>
+      <p class="err mono" id="ar-err"></p>
+      <p class="fine mono">Writers: put the badge at the end of your post to reward true readers.</p>
     </div>
   </div>
-  <div class="card wall"><p class="kicker">STILL STANDING</p><ol id="wall"></ol></div>
-  <footer class="foot" id="foot">The game master lives on a Fly.io Sprite.</footer>
+  <div class="gameday" id="gameday">
+    <div class="gd-left">
+      <p class="mono lbl red">Game Day · <span id="gd-date"></span></p>
+      <h3 id="gd-title">Loading…</h3>
+      <p class="sub mono" id="gd-sub">Same doors for everyone today.</p>
+    </div>
+    <button class="btn" id="gd-play">Play</button>
+  </div>
+  <div class="ledger"><div class="h mono"><span>Still standing</span><span>Streak · Falls</span></div><ol id="wall"></ol></div>
+  <div class="ledger glog"><div class="h mono"><span>The game master's log</span><span id="glog-n"></span></div><ol id="glog"></ol></div>
+  <footer class="foot mono" id="foot">The game master lives on a Fly.io Sprite.</footer>
 </section>
 
-<!-- source / ladder -->
+<!-- source / floors -->
 <section id="s-source" class="screen">
-  <header class="subbar"><button class="back" data-back>‹</button><span id="src-emoji">🍥</span><h2 id="src-title">Title</h2></header>
-  <div class="tiers" id="tiers"></div>
-  <p class="note hidden" id="src-note"></p>
-  <div class="intercom-box hidden" id="src-remembers"></div>
+  <header class="folio mono"><button class="back mono" data-back>&#8592; Back</button><span id="src-emoji">Fandom</span><span>Floors</span></header>
+  <h1 class="src-title" id="src-title">Title</h1>
+  <div class="tiers mono" id="tiers"></div>
+  <p class="note mono hidden" id="src-note"></p>
+  <div class="gm hidden" id="src-remembers"></div>
   <div id="ladder"></div>
-  <details class="card free"><summary>Free run: pick your own range</summary>
-    <div class="range"><select id="rg-from"></select><span>to</span><select id="rg-to"></select></div>
+  <details class="free"><summary class="mono">Free run: pick your own range</summary>
+    <div class="range mono"><select id="rg-from"></select><span>to</span><select id="rg-to"></select></div>
     <button class="btn ghost block" id="rg-go">Run this range</button>
   </details>
-  <div class="card share hidden" id="src-share">
-    <p class="kicker">REWARD TRUE READERS</p>
+  <div class="share hidden" id="src-share">
+    <p class="mono lbl red">Reward true readers</p>
     <p class="sub">Put this at the end of your post.</p>
     <code id="share-embed"></code>
     <div class="row"><button class="btn ghost" id="copy-embed">Copy badge</button><button class="btn ghost" id="copy-link">Copy link</button></div>
@@ -102,54 +104,57 @@
 
 <!-- game -->
 <section id="s-game" class="screen">
-  <header class="gbar">
-    <button class="back" id="g-quit">✕</button>
-    <div class="g-name"><span id="g-name">The Corridor</span><small id="g-sub">Naruto · fan</small></div>
-    <div class="g-score"><b id="g-score">0</b><small>pts</small></div>
-    <div class="g-left"><b id="g-left">500</b><small>left</small></div>
+  <header class="gbar folio mono">
+    <button class="back mono" id="g-quit">Leave</button>
+    <div class="g-name"><span id="g-name">Floor I · Door 1 of 6</span><small id="g-sub">Naruto · fan</small></div>
+    <div class="g-nums"><span class="g-score"><b id="g-score">0</b> pts</span><span class="g-left"><b id="g-left">500</b> left</span></div>
   </header>
   <div class="stage" id="stage">
     <canvas id="scene"></canvas>
-    <div class="intercom" id="intercom"><span class="dot"></span><span id="intercom-t"></span></div>
-    <div class="event-tag hidden" id="event-tag"></div>
+    <div class="clock" id="clock"><b id="clock-n">0.0</b><span class="mono">seconds</span></div>
+    <div class="event-tag mono hidden" id="event-tag"></div>
     <div class="bridge hidden" id="bridge"></div>
     <div class="rope hidden" id="rope"><div class="rope-line"><div class="rope-flag" id="rope-flag"></div></div><div class="rope-names"><span id="rope-you">YOU</span><span id="rope-ghost">GHOST</span></div></div>
   </div>
+  <div class="intercom gm" id="intercom"><span class="mono who">The Game Master</span><span id="intercom-t"></span></div>
   <div class="qcard" id="qcard">
-    <div class="q-meta"><span id="q-count">1 / 6</span><span id="q-topic" class="topic"></span></div>
+    <div class="q-meta mono"><span id="q-count">1 of 6</span><span id="q-topic" class="topic"></span></div>
     <p class="q" id="q-text">…</p>
     <p class="claim hidden" id="q-claim"></p>
     <div class="answers" id="answers"></div>
-    <form class="precision hidden" id="precision"><input id="in-precision" autocomplete="off" placeholder="type it. no options."><button class="btn hot">Lock in</button></form>
+    <form class="precision hidden" id="precision">
+      <div class="gm"><span class="mono who">The Game Master</span><span id="gm-type">No options this time. <em>Type it.</em></span></div>
+      <div class="line-field big"><input id="in-precision" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="type it"><button class="mono go">Return &#8629;</button></div>
+      <p class="mono fine">Case, spacing, one slip: forgiven</p>
+    </form>
   </div>
   <div class="crowd" id="crowd"></div>
-  <div class="ticker" id="ticker"></div>
+  <div class="ticker mono" id="ticker"></div>
 
   <div class="overlay hidden" id="intro">
-    <div class="speaker"><i></i><i></i><i></i><i></i><i></i></div>
-    <p class="kicker hot-t" id="intro-k">GAME 1</p>
+    <p class="mono lbl red" id="intro-k">Floor I</p>
     <h2 class="display" id="intro-name">The Corridor</h2>
     <p class="sub" id="intro-blurb"></p>
-    <p class="intercom-box hidden" id="intro-rem"></p>
+    <div class="gm hidden" id="intro-rem"></div>
     <div class="count" id="intro-count">3</div>
-    <p class="fine" id="intro-wait"></p>
+    <p class="fine mono" id="intro-wait"></p>
   </div>
 
-  <div class="overlay lift hidden" id="lift"><canvas id="lift-canvas"></canvas><div class="lift-ui"><p class="kicker hot-t" id="lift-k">ELEVATOR</p><h2 class="display" id="lift-floor">FLOOR 2</h2><p class="sub" id="lift-sub"></p></div></div>
+  <div class="overlay lift hidden" id="lift"><canvas id="lift-canvas"></canvas><div class="lift-ui"><p class="mono lbl red" id="lift-k">Floor cleared</p><h2 class="display" id="lift-floor">ii</h2><p class="sub" id="lift-sub"></p></div></div>
 
   <div class="overlay hidden" id="result">
     <div class="rcard">
-      <p class="kicker" id="res-k">PLAYER 067</p>
-      <h2 class="display" id="res-title">OUT</h2>
+      <p class="mono lbl" id="res-k">No. 067</p>
+      <h2 class="display" id="res-title">Out.</h2>
       <p class="reason" id="res-reason"></p>
       <div class="res-ans" id="res-ans"></div>
-      <div class="res-grid" id="res-grid"></div>
+      <div class="res-grid mono" id="res-grid"></div>
       <p class="sub" id="res-left"></p>
     </div>
     <div class="col">
-      <button class="btn hot block" id="res-again">Run it back. It will be harder.</button>
+      <button class="btn block" id="res-again">Run it back. It will be harder.</button>
       <button class="btn ghost block" id="res-share">Share</button>
-      <button class="btn link block" id="res-back">Back</button>
+      <button class="btn link block mono" id="res-back">Back to the floors</button>
     </div>
   </div>
 </section>
@@ -158,15 +163,15 @@
 <section id="s-end" class="screen">
   <canvas id="end-canvas"></canvas>
   <div class="end-ui">
-    <h1 class="display mega">PROVE IT</h1>
-    <p class="lead">you know it? <b>prove it.</b></p>
-    <p class="sub">the game master lives on a Fly.io Sprite</p>
-    <p class="fine" id="end-url"></p>
+    <h1 class="mega">Prove it<span class="red">.</span></h1>
+    <p class="lead">You know it? <em>Prove it.</em></p>
+    <p class="mono fine">The game master lives on a Fly.io Sprite</p>
+    <p class="mono fine red" id="end-url"></p>
   </div>
 </section>
 
-<div class="toast hidden" id="toast"></div>
-<script src="/scenes.js"></script>
-<script src="/app.js"></script>
+<div class="toast mono hidden" id="toast"></div>
+<script src="/scenes.js?v=c1"></script>
+<script src="/app.js?v=c1"></script>
 </body>
 </html>
