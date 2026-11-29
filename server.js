@@ -199,8 +199,9 @@ Return only JSON: {"questions":[{"q":"...","options":["a","b","c","d"],"answer":
     { role: 'system', content: 'You are the masked game master of a survival quiz. You write sharp, factually correct quiz questions. Output JSON only.' },
     { role: 'user', content: user },
   ], { maxTokens: fast ? 1200 : 3000, temperature: 0.7, timeoutMs: fast ? 9000 : 20000, reasoning: src.arena === 'fandom' && !fast ? 'medium' : 'low' });
-  const qs = normalizeLLM(res?.questions);
-  if (src.arena !== 'fandom' || !qs.length || fast) return qs;
+  let qs = normalizeLLM(res?.questions);
+  if (src.arena !== 'fandom') return selfCheck(src, from, to, qs);
+  if (!qs.length || fast) return qs;
   return verifyQuestions(src, from, to, qs);
 }
 // a strict second pass that drops anything the checker is not sure about
@@ -213,7 +214,23 @@ async function verifyQuestions(src, from, to, qs) {
   ], { maxTokens: 1500, temperature: 0, timeoutMs: 15000, reasoning: 'medium' }).catch(() => null);
   if (!res || !Array.isArray(res.keep)) return qs; // checker down: keep, better than stalling
   const keep = new Set(res.keep.map(Number));
-  return qs.filter((_, i) => keep.has(i));
+  const out = qs.filter((_, i) => keep.has(i));
+  if (out.length < qs.length) console.log(`[self-check] ${qs.length - out.length} question${qs.length - out.length > 1 ? 's' : ''} discarded, unverified (${src.title})`);
+  return out;
+}
+// notes / articles: every answer must be supported by the source text (cheap keyword check, no extra LLM call)
+function selfCheck(src, from, to, qs) {
+  const hay = ' ' + norm(src.units.slice(from, to + 1).map((u) => u.text || '').join(' ')) + ' ';
+  const ok = qs.filter((q) => {
+    const a = norm(q.c[q.a]); if (!a) return false;
+    if (hay.includes(' ' + a + ' ') || hay.includes(a)) return true;
+    const words = a.split(' ').filter((w) => w.length >= 3 || /\d/.test(w));
+    if (!words.length) return false;
+    const hit = words.filter((w) => hay.includes(w.length > 4 ? w.slice(0, -1) : w)).length;
+    return hit / words.length >= 0.6;
+  });
+  if (ok.length < qs.length) console.log(`[self-check] ${qs.length - ok.length} question${qs.length - ok.length > 1 ? 's' : ''} discarded, unverified (${src.title})`);
+  return ok;
 }
 const inflight = new Map();
 function poolKey(sid, from, to, tier) { return `${sid}__${from}-${to}__${tier}`; }
@@ -336,7 +353,7 @@ async function buildRound(r, p, src) {
     if (first.length) { r.via = 'llm'; add(first); }
   }
   if (r.items.length < total) {
-    const { qs, via } = await pickQuestions(p, src, r.from, r.to, r.tier, total - r.items.length, { weakTopics, deadlineMs: hasBank ? 2000 : 28000 });
+    const { qs, via } = await pickQuestions(p, src, r.from, r.to, r.tier, total - r.items.length, { weakTopics, deadlineMs: hasBank ? 1200 : 28000 });
     r.via = r.via || via; add(qs);
   }
   r.done = true; if (!r.items.length) r.status = 'empty';
