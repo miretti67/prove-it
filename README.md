@@ -25,7 +25,7 @@ The game master lives on its own always-on computer and remembers you:
 ## How it uses Sprites
 
 - Runs as a Sprite service that starts on boot, restarts on crash and wakes on HTTP requests (`scripts/sprite-setup.sh`).
-- Questions are written by an LLM through a **Sprites connector** (Ollama Cloud, with OpenRouter as a backup). The gateway attaches the key, so no API key lives on the Sprite.
+- Questions are written by an LLM through the **Sprites OpenRouter connector** (an Ollama Cloud connector works too). The gateway attaches the key, so no API key lives on the Sprite.
 - Player records, uploaded notes and the death log persist on the Sprite's filesystem.
 - A built-in question bank keeps the game moving if the model is slow.
 
@@ -33,16 +33,16 @@ The game master lives on its own always-on computer and remembers you:
 
 The corridor is the default. A second scene, the chamber (walls close in, a scanner sweeps the floor), is swappable with `SCENE=chamber` on the server or `?scene=chamber` in the URL.
 
-## LLM path
+## LLM path (Sprites OpenRouter connector)
 
-The game talks to the model only through a Sprites connector gateway URL (`LLM_PROVIDER=sprites-ollama` or `sprites-openrouter` plus `SPRITES_CONNECTION_ID`). No provider key lives in the code or the repo. For testing while the connector account has no credits, `GROQ_KEY_FILE` can point at a key file outside the repo; remove that env var to turn the test fallback off.
+The game talks to the model only through a Sprites connector gateway URL. The live Sprite uses the **Sprites OpenRouter connector** (`LLM_PROVIDER=sprites-openrouter` plus `SPRITES_CONNECTION_ID`) with a chain of free models (`baidu/ernie-5.5-flash-preview:free`, `nvidia/nemotron-3.5-lightning:free`, `google/gemma-4-31b-it:free`, `openrouter/free`), a short timeout per model and fallback on 429. Batches are prefetched and cached on disk because free models are rate limited. `sprites-ollama` works the same way. No provider key lives in the code or the repo. For testing while the connector account has no credits, `GROQ_KEY_FILE` can point at a key file outside the repo; remove that env var to turn the test fallback off.
 
 ## Run it
 
 On a Sprite, from the repo folder:
 
 ```bash
-SPRITES_CONNECTION_ID=conn_xxx ./scripts/sprite-setup.sh
+LLM_PROVIDER=sprites-openrouter SPRITES_CONNECTION_ID=conn_xxx ./scripts/sprite-setup.sh
 ```
 
 Locally:

@@ -32,10 +32,10 @@ const PRESETS = {
     connector: 'Sprites connector: Ollama Cloud',
   }),
   'sprites-openrouter': () => ({
-    base: env.SPRITES_GATEWAY_URL || `https://api.sprites.dev/v1/gateway/openrouter/${env.SPRITES_CONNECTION_ID}/api/v1`,
+    base: env.SPRITES_GATEWAY_URL || `https://api.sprites.dev/v1/gateway/openrouter/${env.SPRITES_CONNECTION_ID}/v1`,
     key: 'sprites',
-    models: 'openai/gpt-oss-20b,meta-llama/llama-3.3-70b-instruct',
-    connector: 'Sprites connector: OpenRouter',
+    models: 'baidu/ernie-5.5-flash-preview:free,nvidia/nemotron-3.5-lightning:free,google/gemma-4-31b-it:free,openrouter/free',
+    connector: 'Sprites OpenRouter connector',
   }),
   ollama: () => ({ base: 'https://ollama.com/v1', key: env.OLLAMA_API_KEY, models: 'gpt-oss:20b,gpt-oss:120b', connector: 'Ollama Cloud (direct key)' }),
   openrouter: () => ({ base: 'https://openrouter.ai/api/v1', key: env.OPENROUTER_API_KEY, models: 'openai/gpt-oss-20b', connector: 'OpenRouter (direct key)' }),
@@ -56,7 +56,7 @@ async function discover() {
     const j = await r.json();
     const all = JSON.stringify(j);
     const m = all.match(new RegExp(`https://api\\.sprites\\.dev/v1/gateway/${want}/[A-Za-z0-9_\\-]+`));
-    if (m) { preset.base = m[0] + (want === 'ollama' ? '/v1' : '/api/v1'); console.log('[llm] discovered Sprites connector', preset.base); }
+    if (m) { preset.base = m[0] + '/v1'; console.log('[llm] discovered Sprites connector', preset.base); }
     else console.warn('[llm] no', want, 'connector in /v1/gateway/list — set SPRITES_CONNECTION_ID or SPRITES_GATEWAY_URL');
   } catch (e) { console.warn('[llm] gateway discovery failed', e.message); }
 }
@@ -67,7 +67,7 @@ const cooldown = new Map(); // model -> until timestamp (after a 429/402)
 let lastStatus = null;
 let lastBackend = provider;
 // json_object mode: on for groq/openrouter, off for Ollama (unsupported there); override with LLM_JSON_MODE=1/0
-const jsonMode = env.LLM_JSON_MODE ? env.LLM_JSON_MODE === '1' : !/ollama/.test(provider);
+const jsonMode = env.LLM_JSON_MODE ? env.LLM_JSON_MODE === '1' : !/ollama|openrouter/.test(provider);
 const groqFallbackEnabled = !!(env.GROQ_API_KEY && String(provider).startsWith('sprites-'));
 
 function groqFallback() {
@@ -105,10 +105,12 @@ async function tryModels(cfg, modelList, useJson, messages, { maxTokens, tempera
     const body = { model, messages, max_tokens: maxTokens, temperature };
     if (useJson) body.response_format = { type: 'json_object' };
     if (/gpt-oss/.test(model)) body.reasoning_effort = reasoning || 'low';
+    else if (/openrouter/.test(cfg.backend || '') || /openrouter/.test(cfg.base || '')) { body.reasoning = { enabled: false }; body.max_tokens = Math.max(maxTokens, 1200); }
     const t0 = Date.now();
     try {
       const ctrl = new AbortController();
-      const timer = setTimeout(() => ctrl.abort(), timeoutMs);
+      const perModel = modelList.length > 1 ? Math.min(timeoutMs, Number(env.LLM_MODEL_TIMEOUT_MS || 9000)) : timeoutMs;
+      const timer = setTimeout(() => ctrl.abort(), perModel);
       const res = await fetch(`${cfg.base}/chat/completions`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${cfg.key}` },
@@ -141,7 +143,7 @@ async function tryModels(cfg, modelList, useJson, messages, { maxTokens, tempera
         return { parsed };
       }
       lastErr = new Error(`${model} returned non-JSON`);
-    } catch (e) { lastErr = e; }
+    } catch (e) { lastErr = e; if (e.name === 'AbortError') cooldown.set(model, Date.now() + 30 * 1000); }
   }
   return { lastErr };
 }
